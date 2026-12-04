@@ -67,7 +67,7 @@ app = FastAPI(title="JumperNAT API", docs_url=None, redoc_url=None)
 
 # CORS: solo los origenes permitidos (la web de GitHub Pages). Cualquier
 # otro origen no recibira cabeceras CORS y el navegador bloqueara la peticion.
-CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "https://y0selin.github.io").split(",") if o.strip()]
+CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "https://fmuelab.github.io").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,

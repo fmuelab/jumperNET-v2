@@ -142,7 +142,7 @@ modo JENC (si hay CLAVE_SALTOS):
             <div className="dato"><span className="etq">sesión</span><span className="val">JWT firmado, caduca a las 2 h, sin rol admin</span></div>
             <div className="dato"><span className="etq">anti-fuerza bruta</span><span className="val">rate-limit (5/min login, 3/5min registro) + lockout temporal a los 5 fallos</span></div>
             <div className="dato"><span className="etq">firewall</span><span className="val">solo 2 servicios publicados; API en 127.0.0.1 + hostname interno</span></div>
-            <div className="dato"><span className="etq">CORS</span><span className="val">solo https://y0selin.github.io (cualquier otro origen es bloqueado)</span></div>
+            <div className="dato"><span className="etq">CORS</span><span className="val">solo https://fmuelab.github.io (cualquier otro origen es bloqueado)</span></div>
             <div className="dato"><span className="etq">TLS</span><span className="val">Let's Encrypt automático (Caddy), renovación en línea</span></div>
             <div className="dato"><span className="etq">proxy abierto</span><span className="val">IMPOSIBLE: solo userpass RFC 1929 + usuario conectado en la API</span></div>
           </div>

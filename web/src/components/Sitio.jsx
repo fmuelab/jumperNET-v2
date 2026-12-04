@@ -318,7 +318,7 @@ export default function Sitio({ ruta, enSesion, children }) {
           <div>
             <span className="sp-pie-tit mono">recursos</span>
             <a href={DOCS_URL} target="_blank" rel="noreferrer">Documentación ↗</a>
-            <a href="https://github.com/y0selin/jumperNET" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://github.com/fmuelab/jumperNET-v2" target="_blank" rel="noreferrer">GitHub ↗</a>
             <a href="#/dudas">Preguntas frecuentes</a>
             <a href="#/descargas">Descargas</a>
             <a href="#/video">El viaje en vídeo</a>

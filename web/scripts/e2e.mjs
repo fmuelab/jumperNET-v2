@@ -2,7 +2,7 @@
    Técnica: inyectar el mock ANTES de que cargue la app (evaluateOnNewDocument)
    sustituyendo window.fetch por un enrutador en JS de página. Sin red ni CORS.
    Uso:   node scripts/e2e.mjs                      (contra vite preview:4173)
-          URL_APP=https://y0selin.github.io/jumperNET/ node scripts/e2e.mjs
+          URL_APP=https://fmuelab.github.io/jumperNET-v2/ node scripts/e2e.mjs
    Deja capturas en e2e-out/. */
 import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";

@@ -1,7 +1,7 @@
 import puppeteer from "puppeteer-core";
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: "/usr/bin/chromium", headless: "new", args: ["--no-sandbox", "--disable-gpu"] });
-for (const url of ["https://y0selin.github.io/jumperNET/admin", "https://y0selin.github.io/jumperNET/panel/admin", "https://y0selin.github.io/jumperNET/panel/apariencia", "https://y0selin.github.io/jumperNET/tarifas", "https://y0selin.github.io/jumperNET/"]) {
+for (const url of ["https://fmuelab.github.io/jumperNET-v2/admin", "https://fmuelab.github.io/jumperNET-v2/panel/admin", "https://fmuelab.github.io/jumperNET-v2/panel/apariencia", "https://fmuelab.github.io/jumperNET-v2/tarifas", "https://fmuelab.github.io/jumperNET-v2/"]) {
   const p = await b.newPage();
   await p.setViewport({ width: 1280, height: 900 });
   const errs = [];

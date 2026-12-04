@@ -56,7 +56,7 @@ $titulo_doc = $es_guia ? get_the_title() : ( $es_archivo ? wp_get_document_title
 
 	<nav class="jn-cab-nav" aria-label="Navegación principal">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo $es_portada ? ' aria-current="page"' : ''; ?>>Guías</a>
-		<a href="https://github.com/y0selin/jumperNET" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">→</span></a>
+		<a href="https://github.com/fmuelab/jumperNET-v2" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">→</span></a>
 	</nav>
 
 	<div class="jn-cab-acc">
@@ -322,7 +322,7 @@ $titulo_doc = $es_guia ? get_the_title() : ( $es_archivo ? wp_get_document_title
 						usuario, HTTPS, SOCKS5/HTTP desde internet, JENC extremo a extremo,
 						nodos personales y el modo solo-externos.
 					</p>
-					<a class="jn-btn" href="https://github.com/y0selin/jumperNET" target="_blank" rel="noreferrer">Ver el repositorio <span aria-hidden="true">→</span></a>
+					<a class="jn-btn" href="https://github.com/fmuelab/jumperNET-v2" target="_blank" rel="noreferrer">Ver el repositorio <span aria-hidden="true">→</span></a>
 				</div>
 				<pre class="jn-consola"><code><span class="jn-prompt">$</span> sudo bash tests/run_all.sh
 <span class="jn-c"># 1.x saltos manuales · 2.x circuitos de la API</span>
@@ -348,7 +348,7 @@ $titulo_doc = $es_guia ? get_the_title() : ( $es_archivo ? wp_get_document_title
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Índice</a>
 				<a href="<?php echo esc_url( jn_docs_panel_url() ); ?>">Web principal</a>
 				<a href="https://jumpernet.duckdns.org/" target="_blank" rel="noreferrer">API</a>
-				<a href="https://github.com/y0selin/jumperNET" target="_blank" rel="noreferrer">GitHub</a>
+				<a href="https://github.com/fmuelab/jumperNET-v2" target="_blank" rel="noreferrer">GitHub</a>
 			</nav>
 			<span class="jn-pie-nota mono">hecho en el VPS · sin métricas inventadas</span>
 		</footer>

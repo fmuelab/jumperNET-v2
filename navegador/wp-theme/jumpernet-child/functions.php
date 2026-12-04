@@ -223,7 +223,7 @@ function jn_docs_activa( $slug ) {
 }
 
 function jn_docs_panel_url() {
-	return 'https://y0selin.github.io/jumperNET/';
+	return 'https://fmuelab.github.io/jumperNET-v2/';
 }
 
 /* ─────────────────────────── login con la marca ─────────────────────────── */

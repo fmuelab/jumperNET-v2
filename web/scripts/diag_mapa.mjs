@@ -26,7 +26,7 @@ const b = await puppeteer.launch({
 const p = await b.newPage();
 p.on("console", (m) => { if (m.type() === "error") console.log("consola:", m.text().slice(0, 140)); });
 
-await p.goto("https://y0selin.github.io/jumperNET/", { waitUntil: "networkidle2", timeout: 45000 });
+await p.goto("https://fmuelab.github.io/jumperNET-v2/", { waitUntil: "networkidle2", timeout: 45000 });
 await p.evaluate((t) => localStorage.setItem("token", t), TOKEN);
 await p.reload({ waitUntil: "networkidle2" });
 await p.waitForFunction(() => !document.body.innerText.includes("invitado@"), { timeout: 20000 }).catch(() => {});
