@@ -42,3 +42,5 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Nota: recompila la web cuando cambie el panel o sus estilos.
+
+# Fuerza una ejecucion del despliegue al tocar el propio workflow.
