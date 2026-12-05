@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* Progreso de aprendizaje local: cuatro hitos reales de la portada.
+/* Progreso de aprendizaje local: tres hitos reales de la portada.
    No hay cuentas ni servidor: solo se guarda en este navegador y el
    usuario puede borrarlo cuando quiera. */
 
@@ -9,7 +9,6 @@ const CLAVE = "jumpernet-progreso-v31";
 const HITOS = [
   { id: "video", t: "Vídeo de 30 s", d: "has llegado al final del resumen" },
   { id: "simulador", t: "Simulador", d: "has encendido o girado el circuito" },
-  { id: "mapa", t: "Mapa del paquete", d: "has lanzado el paquete" },
   { id: "dudas", t: "Dudas", d: "has abierto la página de preguntas" },
 ];
 
@@ -37,16 +36,13 @@ export default function Progreso() {
     };
     const alVideo = () => marca("video");
     const alSimulador = () => marca("simulador");
-    const alMapa = () => marca("mapa");
     const alDudas = () => marca("dudas");
     window.addEventListener("jumpernet-video-visto", alVideo);
     window.addEventListener("jumpernet-simulador", alSimulador);
-    window.addEventListener("jumpernet-mapa", alMapa);
     window.addEventListener("jumpernet-dudas", alDudas);
     return () => {
       window.removeEventListener("jumpernet-video-visto", alVideo);
       window.removeEventListener("jumpernet-simulador", alSimulador);
-      window.removeEventListener("jumpernet-mapa", alMapa);
       window.removeEventListener("jumpernet-dudas", alDudas);
     };
   }, []);
@@ -65,7 +61,7 @@ export default function Progreso() {
         <div>
           <span className="jn-progreso__etq">tu recorrido · se guarda en este navegador</span>
           <h3 id="jn-progreso-titulo">Aprende tocando, no leyendo</h3>
-          <p>Cuatro gestos de la portada. No hay examen ni cuenta: solo una forma de ver lo que ya has explorado.</p>
+          <p>Tres gestos de la portada. No hay examen ni cuenta: solo una forma de ver lo que ya has explorado.</p>
         </div>
         <div className="jn-progreso__cuenta" aria-live="polite">
           <b>{total}<small> / {HITOS.length}</small></b>
@@ -73,7 +69,7 @@ export default function Progreso() {
         </div>
       </div>
 
-      <div className="jn-progreso__barra" role="progressbar" aria-valuemin="0" aria-valuemax="4"
+      <div className="jn-progreso__barra" role="progressbar" aria-valuemin="0" aria-valuemax={HITOS.length}
         aria-valuenow={total} aria-label="Progreso de aprendizaje">
         <i style={{ width: `${pct}%` }} />
       </div>

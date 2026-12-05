@@ -29,10 +29,10 @@ const PASOS = [
     texto: "Toca una parada para ver qué sabe cada relé. Gira el circuito para comprobar que la ruta cambia sin cortar la sesión.",
   },
   {
-    sel: '[data-tour="mapa"]',
-    etq: "el viaje",
-    titulo: "Sigue el paquete",
-    texto: "Lanza el paquete y acompáñalo de tu equipo a internet. Cada casilla explica qué ve y qué sabe ese salto.",
+    sel: '[data-tour="diferencia"]',
+    etq: "los dos caminos",
+    titulo: "Con JumperNET o sin él",
+    texto: "Cambia entre ir directo y pasar por el circuito: la misma visita, dos caminos y lo que ve la web en cada uno.",
   },
   {
     sel: '[data-tour="recursos"]',
