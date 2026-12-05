@@ -1,109 +1,112 @@
 import { useEffect, useState } from "react";
-import GlifosFondo from "./components/GlifosFondo.jsx";
-import Logo from "./components/Logo.jsx";
-import BotonModo from "./components/BotonModo.jsx";
-import Ajustes from "./components/Ajustes.jsx";
-import Descargas from "./components/Descargas.jsx";
-import Red from "./components/Red.jsx";
-import Nodos from "./components/Nodos.jsx";
-import Cuenta from "./components/Cuenta.jsx";
-import Admin from "./components/Admin.jsx";
 import Sitio from "./components/Sitio.jsx";
+import Panel from "./components/Panel.jsx";
 import Inicio from "./pages/Inicio.jsx";
 import Proyecto from "./pages/Proyecto.jsx";
+import EquipoPagina from "./pages/EquipoPagina.jsx";
 import Usos from "./pages/Usos.jsx";
+import Recursos from "./pages/Recursos.jsx";
 import Funciona from "./pages/Funciona.jsx";
 import TarifasPagina from "./pages/TarifasPagina.jsx";
 import Dudas from "./pages/Dudas.jsx";
 import DescargasPagina from "./pages/DescargasPagina.jsx";
+import VideoPagina from "./pages/VideoPagina.jsx";
+import Laboratorio from "./pages/Laboratorio.jsx";
+import Checkout from "./pages/Checkout.jsx";
 import Acceso from "./pages/Acceso.jsx";
 import { useRuta, baseRuta, ir } from "./lib/router.js";
-import { me, setToken, getToken } from "./lib/api.js";
+import { me, setToken, getToken, getUsuarioGuardado, guardaUsuario } from "./lib/api.js";
 import { aplicaTema, cargaTema } from "./lib/temas.js";
 import { aplicaModo, cargaModo } from "./lib/modo.js";
 
-const NAV_SESION = [
-  { grupo: "red", items: [
-    { id: "red", texto: "Panel de red", ico: "◉" },
-    { id: "nodos", texto: "Nodos", ico: "⛓" },
-  ] },
-  { grupo: "tu cuenta", items: [
-    { id: "descargas", texto: "Descargas", ico: "⬇" },
-    { id: "cuenta", texto: "Cuenta", ico: "☻" },
-    { id: "ajustes", texto: "Diseñador", ico: "✦" },
-  ] },
-];
-
-const PROMPT = {
-  red: "status --red",
-  nodos: "ls -la nodos/",
-  descargas: "ls -la descargas/",
-  cuenta: "whoami --editar",
-  ajustes: "theme --editar",
-  admin: "sudo panel-admin --rol admin",
-};
-const DOCS_URL = "https://jumpernet.duckdns.org/docs/";
+/* La web pública y el panel comparten App. El área privada vive en
+   components/Panel.jsx, que decide la navegación según el plan real. */
 
 export default function App() {
   const ruta = useRuta();
   const activa = baseRuta(ruta);
   const esPanel = activa === "/panel";
 
-  const [yo, setYo] = useState(null);
-  const [tab, setTab] = useState("red");
+  const [yo, setYo] = useState(() => (getToken() ? getUsuarioGuardado() : null));
+  const [cargandoCuenta, setCargandoCuenta] = useState(() => !!getToken());
   const [toasts, setToasts] = useState([]);
-  const [lateral, setLateral] = useState(false);   // menú móvil del panel
-  const [pegada, setPegada] = useState(false);     // topbar con scroll
 
-  /* primero el tema guardado y después el modo: el modo manda en la paleta */
-  useEffect(() => { aplicaTema(cargaTema()); aplicaModo(cargaModo()); }, []);
-  useEffect(() => { if (getToken()) me().then(setYo).catch(() => {}); }, []);
+  function cargaCuenta() {
+    if (!getToken()) { setYo(null); setCargandoCuenta(false); return Promise.resolve(null); }
+    setCargandoCuenta(true);
+    return me()
+      .then((d) => { setYo(d); guardaUsuario(d); return d; })
+      .catch(() => {
+        const guardado = getUsuarioGuardado();
+        if (guardado) setYo(guardado);
+        return null;
+      })
+      .finally(() => setCargandoCuenta(false));
+  }
+
+  /* primero el modo base y después el diseño elegido: cada preset trae su
+     propia variante clara y oscura, y debe ganar sobre la paleta genérica */
+  useEffect(() => { aplicaModo(cargaModo()); aplicaTema(cargaTema()); }, []);
   useEffect(() => {
-    const alScroll = () => setPegada(window.scrollY > 12);
-    window.addEventListener("scroll", alScroll, { passive: true });
-    return () => window.removeEventListener("scroll", alScroll);
-  }, []);
-  /* spotlight en tarjetas: cada tarjeta ilumina alrededor del cursor */
-  useEffect(() => {
-    const alMover = (e) => {
-      const t = e.target && e.target.closest ? e.target.closest(".tarjeta") : null;
-      if (!t) return;
-      const r = t.getBoundingClientRect();
-      t.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      t.style.setProperty("--my", `${e.clientY - r.top}px`);
-    };
-    window.addEventListener("pointermove", alMover, { passive: true });
-    return () => window.removeEventListener("pointermove", alMover);
+    if (!getToken()) { setCargandoCuenta(false); return; }
+    cargaCuenta();
   }, []);
 
-  /* el panel es solo para sesiones: sin token se va a la página de acceso */
   useEffect(() => {
-    if (esPanel && !getToken()) ir("/acceso/login");
-    if (esPanel) document.title = "Panel de red · JumperNET";
-  }, [esPanel]);
+    if (!esPanel || getToken()) return;
+    /* Guarda a dónde ibas (p. ej. #/panel/admin) para volver ahí después de
+       entrar: sin esto, el login siempre dejaba al usuario en el inicio del
+       panel y la sala de mando parecía inalcanzable. */
+    try {
+      if (!sessionStorage.getItem("jumpernet-volver")) {
+        sessionStorage.setItem("jumpernet-volver", ruta);
+      }
+    } catch { /* sin sesión de pestaña */ }
+    ir("/acceso/login");
+  }, [esPanel, ruta]);
 
   function aviso(texto, tipo = "ok") {
     const id = Date.now() + Math.random();
     setToasts((ts) => [...ts, { id, texto, tipo }]);
     setTimeout(() => setToasts((ts) => ts.filter((t) => t.id !== id)), 3600);
   }
-  function salir() { setToken(null); setYo(null); setLateral(false); ir("/"); }
+
+  function salir() {
+    setToken(null); setYo(null); setCargandoCuenta(false); ir("/");
+  }
+
   function alEntrar() {
-    me().then((d) => { setYo(d); setTab("red"); ir("/panel"); })
-      .catch(() => aviso("no se pudo cargar tu cuenta", "error"));
+    setCargandoCuenta(true);
+    me().then((d) => {
+      const nombre = d?.alias || (d?.email || "").split("@")[0] || "tú";
+      setYo(d); guardaUsuario(d);
+      let destino = "/panel";
+      try {
+        const vuelta = sessionStorage.getItem("jumpernet-volver");
+        if (vuelta) { destino = vuelta; sessionStorage.removeItem("jumpernet-volver"); }
+      } catch { /* sin sesión de pestaña */ }
+      ir(destino);
+      aviso(`¡Hola, ${nombre}! 👋 · cuenta #${d.id}`);
+    })
+      .catch(() => aviso("la cuenta está creada, pero no se pudo cargar el panel — reintenta", "error"))
+      .finally(() => setCargandoCuenta(false));
   }
 
   const enSesion = !!yo && !!getToken();
 
-  /* ───────── páginas públicas ───────── */
   if (!esPanel) {
     let pagina = <Inicio />;
     if (activa === "/usos") pagina = <Usos />;
+    else if (activa === "/recursos") pagina = <Recursos />;
     else if (activa === "/proyecto") pagina = <Proyecto />;
+    else if (activa === "/equipo") pagina = <EquipoPagina />;
     else if (activa === "/funciona") pagina = <Funciona />;
     else if (activa === "/tarifas") pagina = <TarifasPagina />;
     else if (activa === "/dudas") pagina = <Dudas />;
     else if (activa === "/descargas") pagina = <DescargasPagina />;
+    else if (activa === "/video") pagina = <VideoPagina />;
+    else if (activa === "/lab") pagina = <Laboratorio />;
+    else if (activa === "/checkout") pagina = <Checkout aviso={aviso} />;
     else if (activa === "/acceso") {
       pagina = <Acceso modo={ruta.includes("registro") ? "registro" : "login"} alEntrar={alEntrar} aviso={aviso} />;
     }
@@ -124,181 +127,36 @@ export default function App() {
 
   if (!getToken()) return null;
   if (!yo) {
+    if (cargandoCuenta) {
+      return (
+        <Sitio ruta="/panel" enSesion={false}>
+          <div className="sp-cargando">Cargando tu panel…</div>
+        </Sitio>
+      );
+    }
     return (
       <Sitio ruta="/panel" enSesion={false}>
-        <div className="sp-cargando">Cargando tu panel…</div>
+        <div className="sp-cargando sp-cargando-error">
+          <b>No se pudo cargar tu cuenta</b>
+          <p>Tu sesión sigue guardada. La API puede haber tardado o no estar disponible ahora mismo.</p>
+          <div className="fila-btn">
+            <button className="btn primario" onClick={cargaCuenta}>Reintentar</button>
+            <button className="btn" onClick={salir}>Salir</button>
+          </div>
+        </div>
       </Sitio>
     );
   }
 
-  const activo = !!yo?.activo;
-
-  const navega = (id) => (
-    <button key={id} className={`lateral-btn ${tab === id ? "activa" : ""}`} onClick={() => { setTab(id); setLateral(false); }}>
-      <span className="ico">{NAV_SESION.flatMap((g) => g.items).find((i) => i.id === id)?.ico}</span>
-      <span>{NAV_SESION.flatMap((g) => g.items).find((i) => i.id === id)?.texto}</span>
-      {id === "red" && (
-        <span className="punto" style={{
-          width: 7, height: 7, borderRadius: "50%", marginLeft: "auto",
-          background: activo ? "var(--acento-1)" : "#7b8781",
-          boxShadow: activo ? "0 0 8px rgb(from var(--acento-1) r g b / .8)" : "none",
-        }} />
-      )}
-    </button>
-  );
-
-  /* ───────── panel (solo con sesión) ───────── */
   return (
-    <>
-      <GlifosFondo />
-      <div className="cascara">
-
-        {/* ───────── barra lateral ───────── */}
-        <aside className={`lateral ${lateral ? "abierto" : ""}`}>
-          <a className="lateral-marca" href="#/">
-            <Logo tam={34} />
-            <span className="nombre">Jumper<span>NAT</span><span className="cursor">_</span></span>
-          </a>
-
-          <div className="lateral-cuerpo">
-            <div className="lateral-grupo">
-              <div className="lateral-titulo">// público</div>
-              <a className="lateral-btn" href="#/"><span className="ico">⌂</span><span>Inicio</span></a>
-              <a className="lateral-btn" href="#/funciona"><span className="ico">⌁</span><span>Cómo funciona</span></a>
-              <a className="lateral-btn" href="#/dudas"><span className="ico">?</span><span>Dudas</span></a>
-              <button className={`lateral-btn ${tab === "descargas" ? "activa" : ""}`} onClick={() => { setTab("descargas"); setLateral(false); }}>
-                <span className="ico">⬇</span><span>Descargas</span>
-              </button>
-              <a className="lateral-btn" href="#/tarifas"><span className="ico">◈</span><span>Tarifas</span></a>
-              <a className="lateral-btn link-externa" href={DOCS_URL} target="_blank" rel="noreferrer">
-                <span className="ico">▤</span><span>Documentación</span><span style={{ marginLeft: "auto", opacity: .6, fontSize: 10 }}>↗</span>
-              </a>
-            </div>
-
-            {(yo?.rol === "admin" || yo?.rol === "moderador") && (
-              <div className="lateral-grupo">
-                <div className="lateral-titulo">// gestión</div>
-                <button className={`lateral-btn ${tab === "admin" ? "activa" : ""}`} onClick={() => { setTab("admin"); setLateral(false); }}>
-                  <span className="ico">🛡</span><span>{yo?.rol === "admin" ? "Administración" : "Moderación"}</span>
-                  <span className="punto-vivo" style={{ marginLeft: "auto" }} />
-                </button>
-              </div>
-            )}
-
-            {NAV_SESION.map((g) => (
-              <div className="lateral-grupo" key={g.grupo}>
-                <div className="lateral-titulo">// {g.grupo}</div>
-                {g.items.map((i) => navega(i.id))}
-              </div>
-            ))}
-
-            <div className="lateral-grupo">
-              <div className="lateral-titulo">// sesión</div>
-              <button className="lateral-btn" onClick={salir}><span className="ico">⏻</span><span>Salir</span></button>
-            </div>
-          </div>
-
-          <div className="lateral-pie">
-            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span className="punto-vivo" />
-              {activo ? "red activa · 3 saltos" : "red apagada"}
-            </span>
-            <span style={{ color: "rgb(255 255 255 / .35)" }}>jumpernet.duckdns.org</span>
-          </div>
-        </aside>
-
-        {lateral && <div className="velo" onClick={() => setLateral(false)} />}
-
-        {/* ───────── topbar + contenido ───────── */}
-        <div className="principal">
-          <header className={`barra-sup ${pegada ? "pegada" : ""}`}>
-            <button className="hamburguesa" onClick={() => setLateral(true)} aria-label="Abrir menú">☰</button>
-            <span className="prompt">
-              <b>{yo?.alias || yo?.email?.split("@")[0] || "invitado"}</b>@jumpernat:<i>~/{tab}</i>$ {PROMPT[tab]}
-            </span>
-            <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
-              <BotonModo compacto />
-              <span className={`chip ${activo ? "vivo" : "muerto"}`}>{activo ? "RED ACTIVA" : "RED OFF"}</span>
-              <button className="btn" onClick={() => { setTab("nodos"); setLateral(false); }} title="Ver todos los nodos">
-                ⛓ {yo?.circuito?.length ? `${yo.circuito.length}/3` : "0/3"}
-              </button>
-              <a className="btn" href="#/" style={{ textDecoration: "none" }}>Web pública</a>
-              <button className="btn" onClick={salir}>Salir</button>
-            </span>
-          </header>
-
-          <main className="contenido">
-            <div className="vista" key={tab}>
-              {tab === "admin" && (yo?.rol === "admin" || yo?.rol === "moderador") && (
-                <Admin yo={yo} aviso={aviso} />
-              )}
-
-              {tab === "descargas" && (
-                <div className="apa">
-                  <div className="cab-seccion">
-                    <div className="cubo-ico">⬇</div>
-                    <div>
-                      <span className="migas">público / descargas</span>
-                      <h1>Descarga y navega por el circuito</h1>
-                      <p className="sub">Tres maneras de usar tu red: la extensión para el navegador que ya tienes, o el navegador completo para Windows y Linux (ya viene conectado).</p>
-                    </div>
-                  </div>
-                  <Descargas />
-                </div>
-              )}
-
-              {tab === "red" && <Red yo={yo} alRecargar={setYo} aviso={aviso} />}
-
-              {tab === "nodos" && (
-                <div className="apa">
-                  <div className="cab-seccion">
-                    <div className="cubo-ico">⛓</div>
-                    <div>
-                      <span className="migas">panel / nodos</span>
-                      <h1>Los nodos de la red</h1>
-                      <p className="sub">Todos los saltos registrados, con estado, latencia medida y conexiones que están reenviando ahora mismo.</p>
-                    </div>
-                  </div>
-                  <Nodos yo={yo} aviso={aviso} />
-                </div>
-              )}
-
-              {tab === "cuenta" && (
-                <Cuenta yo={yo} aviso={aviso} alSalir={salir} irRed={() => setTab("red")} alRecargar={setYo} />
-              )}
-
-              {tab === "ajustes" && (
-                <div className="apa">
-                  <div className="cab-seccion">
-                    <div className="cubo-ico">✦</div>
-                    <div>
-                      <span className="migas">panel / diseñador</span>
-                      <h1>Diseñador del tema</h1>
-                      <p className="sub">Colores, forma, tipografía, efectos y CSS libre — en vivo y solo en tu navegador.</p>
-                    </div>
-                  </div>
-                  <Ajustes aviso={aviso} />
-                </div>
-              )}
-
-              <footer className="nota mono" style={{ textAlign: "center", marginTop: 44, fontSize: 10.5 }}>
-                JumperNET · 3 saltos · ChaCha20-Poly1305 · api: jumpernet.duckdns.org
-                <br />
-                <span style={{ opacity: .7 }}>proyecto educativo · la red solo se activa cuando tú lo decides</span>
-              </footer>
-            </div>
-          </main>
-        </div>
-      </div>
-
-      {/* avisos */}
-      <div className="sp-toasts fijos">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast-viva ${t.tipo === "error" ? "error" : "ok"}`}>
-            <span aria-hidden>{t.tipo === "error" ? "⚠" : "✓"}</span>{t.texto}
-          </div>
-        ))}
-      </div>
-    </>
+    <Panel
+      yo={yo}
+      aviso={aviso}
+      salir={salir}
+      toasts={toasts}
+      cargandoCuenta={cargandoCuenta}
+      cargaCuenta={cargaCuenta}
+      alRecargar={(d) => { setYo(d); guardaUsuario(d); }}
+    />
   );
 }

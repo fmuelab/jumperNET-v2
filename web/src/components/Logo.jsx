@@ -1,22 +1,44 @@
-/* Logo de JumperNET: tres relés y un salto.
-   SVG propio (sin imágenes) para que se vea nítido en cualquier tamaño y
-   se pueda animar: al pasar el ratón, la ruta late y el trazo brilla. */
-
+/* Logo de JumperNET, edición 3.0.
+   Una marca propia: tres nodos conectados que forman la J del salto,
+   con la ruta saliendo hacia arriba y a la derecha. Escala desde 16 px. */
 export default function Logo({ tam = 38, className = "" }) {
-  const radio = Math.max(8, Math.round(tam * 0.32));
   return (
     <span
       className={`logo-jn ${className}`}
-      style={{ width: tam, height: tam, borderRadius: radio }}
+      style={{ width: tam, height: tam }}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 44 44" fill="none" focusable="false">
-        <path className="logo-jn-salto" d="M9 31.5 17.5 22l8 5.5L35 12.5" />
-        <path className="logo-jn-punta" d="M27.5 11.5 36.5 11l-1.5 9" />
-        <circle className="logo-jn-nodo" cx="9" cy="31.5" r="3.1" />
-        <circle className="logo-jn-nodo medio" cx="17.5" cy="22" r="2.5" />
-        <circle className="logo-jn-nodo medio" cx="25.5" cy="27.5" r="2.2" />
-        <circle className="logo-jn-nodo fin" cx="35" cy="12.5" r="3.1" />
+      <svg viewBox="0 0 48 48" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="jn-mark" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse">
+            <stop className="logo-jn-parada-a" offset="0" />
+            <stop className="logo-jn-parada-b" offset="1" />
+          </linearGradient>
+        </defs>
+        {/* ruta: J curva con tres saltos y salida */}
+        <path
+          className="logo-jn-ruta"
+          d="M14 34 C 14 40, 20 42, 26 38 L 30 34 L 30 16 L 38 10"
+          stroke="url(#jn-mark)"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        {/* flecha de salida */}
+        <path
+          className="logo-jn-salto"
+          d="M33 10 L 38 10 L 38 15"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        {/* tres nodos del circuito */}
+        <circle className="logo-jn-nodo logo-jn-nodo-a" cx="14" cy="34" r="3.6" />
+        <circle className="logo-jn-nodo logo-jn-nodo-b" cx="30" cy="34" r="3.6" />
+        <circle className="logo-jn-nodo logo-jn-nodo-c" cx="30" cy="16" r="3.6" />
+        <circle className="logo-jn-nodo logo-jn-nodo-fin" cx="38" cy="10" r="2.6" />
       </svg>
     </span>
   );

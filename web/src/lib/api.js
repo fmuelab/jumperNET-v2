@@ -1,7 +1,52 @@
 export const API_URL = "https://jumpernet.duckdns.org";
 
-export function getToken() { return localStorage.getItem("token"); }
-export function setToken(t) { t ? localStorage.setItem("token", t) : localStorage.removeItem("token"); }
+const CLAVE_USUARIO = "jumpernet-usuario-v1";
+/* Respaldo en memoria: algunos navegadores privados bloquean localStorage.
+   La sesión sigue funcionando en esa pestaña aunque no pueda persistir. */
+let tokenMemoria = null;
+let usuarioMemoria = null;
+
+export function getToken() {
+  try { return localStorage.getItem("token") ?? tokenMemoria; }
+  catch { return tokenMemoria; }
+}
+export function setToken(t) {
+  tokenMemoria = t || null;
+  try {
+    if (t) localStorage.setItem("token", t);
+    else { localStorage.removeItem("token"); olvidaUsuario(); }
+  } catch { if (!t) olvidaUsuario(); }
+}
+
+/* La ficha mínima de la cuenta se guarda junto al token. Así el número de
+   usuario y el alias sobreviven a una recarga o a un /me lento, y el panel
+   nunca se queda en blanco esperando a la API. */
+export function getUsuarioGuardado() {
+  try {
+    const u = JSON.parse(localStorage.getItem(CLAVE_USUARIO) || "null");
+    if (u && typeof u === "object" && u.id != null) return u;
+  } catch { /* almacenamiento bloqueado */ }
+  return usuarioMemoria;
+}
+export function guardaUsuario(u) {
+  if (!u || u.id == null) return;
+  const recorte = {
+    id: u.id, email: u.email, alias: u.alias, plan: u.plan,
+    activo: u.activo, circuito: u.circuito, saltos_max: u.saltos_max,
+    saltos_plan: u.saltos_plan, precio_mes: u.precio_mes,
+    /* el rol viaja en la ficha guardada: la zona de administración debe
+       seguir accesible tras una recarga aunque /me tarde en responder */
+    rol: u.rol,
+    solicitud_suscripcion: u.solicitud_suscripcion,
+  };
+  usuarioMemoria = recorte;
+  try { localStorage.setItem(CLAVE_USUARIO, JSON.stringify(recorte)); }
+  catch { /* almacenamiento bloqueado: se conserva en memoria */ }
+}
+export function olvidaUsuario() {
+  usuarioMemoria = null;
+  try { localStorage.removeItem(CLAVE_USUARIO); } catch { /* sin persistencia */ }
+}
 export function decodificaJwt(token) {
   try {
     const [h, p] = token.split(".");
@@ -15,15 +60,33 @@ export async function api(metodo, ruta, cuerpo, autorizado = true) {
   const token = getToken();
   if (autorizado && token) cab["Authorization"] = "Bearer " + token;
   const t0 = performance.now();
+  const cuerpoTxt = cuerpo ? JSON.stringify(cuerpo) : "";
   let resp;
   try {
-    resp = await fetch(API_URL + ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    resp = await fetch(API_URL + ruta, { method: metodo, headers: cab, body: cuerpoTxt || undefined });
   } catch (e) { throw new Error("sin conexión con la API"); }
   const ms = Math.round(performance.now() - t0);
   let datos = null;
-  try { datos = await resp.json(); } catch { /* sin cuerpo */ }
+  let texto = "";
+  try { texto = await resp.text(); } catch { /* sin cuerpo */ }
+  try { datos = texto ? JSON.parse(texto) : null; } catch { /* respuesta no JSON */ }
+  /* Medimos bytes de aplicación (cuerpo real, sin cabeceras ni compresión)
+     para el gráfico de tráfico. No es tráfico del proxy: es tráfico de la API. */
+  try {
+    const bytes = (s) => new TextEncoder().encode(s).length;
+    window.dispatchEvent(new CustomEvent("jumpernet-api-medida", {
+      detail: {
+        ruta, metodo, ms, estado: resp.status, t: Date.now(),
+        enviado: bytes(cuerpoTxt), recibido: bytes(texto),
+      },
+    }));
+  } catch { /* sin CustomEvent: el panel sigue funcionando */ }
   if (resp.status === 401 && autorizado && token) { setToken(null); window.location.reload(); }
-  if (!resp.ok) throw new Error((datos && datos.detail) || `HTTP ${resp.status}`);
+  if (!resp.ok) {
+    const err = new Error((datos && datos.detail) || `HTTP ${resp.status}`);
+    err.estado = resp.status;
+    throw err;
+  }
   return { datos, ms, estado: resp.status };
 }
 
@@ -66,6 +129,17 @@ export async function miNodo(direccion = null, conexiones = 0) {
 
 /** Comprobación REAL del circuito: pide al destino que IP ve al salir por él */
 export async function comprobar(password) { return (await api("POST", "/comprobar", { password })).datos; }
+
+/** Precio Pro calculado por el backend. El frontend solo previsualiza. */
+export async function precioPro(saltos = 3, promo = true) {
+  return (await api("POST", "/precio-pro", { saltos, promo }, false)).datos;
+}
+
+/** Solicitud de cambio de saltos. No cobra ni cambia el plan: queda pendiente
+    de que el equipo confirme el pago. */
+export async function solicitarSuscripcion(saltos) {
+  return (await api("POST", "/me/suscripcion", { saltos })).datos;
+}
 
 /** Geolocalización real hecha en el servidor (con caché); sin IP usa la tuya */
 export async function geoApi(ip = null) {

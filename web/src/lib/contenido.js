@@ -12,11 +12,15 @@ export const FRASES = [
 /* Solo las páginas principales: la cabecera tiene que leerse de un vistazo.
    Descargas y el resto siguen en el pie y en el directorio de la portada. */
 export const ENLACES = [
+  { ruta: "/", texto: "Inicio", corto: "Inicio", ico: "⌂" },
   { ruta: "/usos", texto: "Para qué sirve", corto: "Usos", ico: "◎" },
   { ruta: "/proyecto", texto: "Proyecto", corto: "Proyecto", ico: "◈" },
+  { ruta: "/equipo", texto: "El equipo", corto: "Equipo", ico: "✦" },
   { ruta: "/funciona", texto: "Cómo funciona", corto: "Funciona", ico: "⌁" },
+  { ruta: "/lab", texto: "Laboratorio interactivo", corto: "Lab", ico: "⌘" },
   { ruta: "/tarifas", texto: "Tarifas", corto: "Tarifas", ico: "◇" },
   { ruta: "/dudas", texto: "Dudas", corto: "Dudas", ico: "?" },
+  { ruta: "/recursos", texto: "Recursos", corto: "Recursos", ico: "⌬" },
 ];
 
 export const PIEZAS = [
@@ -53,7 +57,7 @@ export const PIEZAS = [
 export const DUDAS = [
   ["¿La IP cambia de verdad?", "Sí — y puedes comprobarlo tú: el panel lanza una petición real por el circuito y te enseña la IP que vio el destino. Si no coincide con la tuya, el circuito está haciendo su trabajo."],
   ["¿Se enciende sola al entrar?", "No. La red llega apagada: el interruptor es tuyo. Nada se conecta hasta que lo pulsas, y puedes apagarla o girar el circuito cuando quieras."],
-  ["¿Qué guarda el sistema de mí?", "Tu email, el estado del circuito y cuándo cambió. Nada más: no hay histórico de webs ni de destinos, y puedes borrar la cuenta de golpe."],
+  ["¿Qué guarda el sistema de mí?", "Tu email, tu nombre visible si lo pones, el estado del circuito y cuándo cambió. Nada más: no hay histórico de webs ni de destinos, y puedes borrar la cuenta de golpe."],
   ["¿Cuánto añade de latencia?", "La de tres saltos más el cifrado: normalmente entre 40 y 120 ms extra. Bien para navegar y buscar; no lo recomendamos para juegos competitivos."],
   ["¿Los nodos son de terceros?", "Son de laboratorio: contenedores en el servidor del proyecto. Además puedes aportar tu propio equipo como nodo voluntario si aceptas ser salto."],
   ["¿Es lo mismo que Tor?", "Comparte la idea de saltos en capas, pero no es una red de anonimato de grado onion: aquí los nodos son pocos, conocidos y del propio proyecto. Es una herramienta educativa y un proxy real, no una promesa de anonimato fuerte."],
@@ -61,6 +65,6 @@ export const DUDAS = [
 
 export const PLANES_RESUMEN = [
   { nombre: "Free", precio: "0 €", nota: "3 saltos, cifrado base y refresco diario." },
-  { nombre: "Pro", precio: "5 €/mes", nota: "Hasta 7 saltos, mejor cifrado y refresco cada 10 h." },
+  { nombre: "Pro", precio: "desde 5 €/mes", nota: "Circuitos de 3 a 7 según lo contratado, herramientas avanzadas y refresco cada 10 h. El cifrado es el mismo que en Free." },
   { nombre: "Empresarial", precio: "a medida", nota: "Salidas y consumos dedicados, trato directo." },
 ];

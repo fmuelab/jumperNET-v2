@@ -9,7 +9,7 @@ const URL_EXT = `${import.meta.env.BASE_URL}extension.zip`;
 const URL_WIN = "https://jumpernet.duckdns.org/bajares/jumpernet-navegador-windows.zip";
 const URL_LINUX = "https://jumpernet.duckdns.org/bajares/JumperNET-1.0.0.AppImage";
 const URL_LEEME = "https://jumpernet.duckdns.org/bajares/LEEME-navegador.txt";
-const URL_RELEASES = "https://github.com/y0selin/jumperNET/releases";
+const URL_RELEASES = "https://github.com/fmuelab/jumperNET-v2/releases";
 
 /* guía de elección rápida */
 const CAMINOS = [

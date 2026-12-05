@@ -10,10 +10,10 @@ Esta versión conserva el proyecto completo original (API, Docker, scripts, docu
 
 ## Publicar en GitHub
 1. Descomprime el ZIP. Entra en la carpeta `jumperNET-mejorado`.
-2. Sube **el contenido de esa carpeta** a la raíz del repositorio `Y0selin/jumperNET`, conservando carpetas y archivos.
+2. Sube **el contenido de esa carpeta** a la raíz del repositorio `fmuelab/jumperNET-v2`, conservando carpetas y archivos.
 3. Confirma los cambios en la rama `main`.
 4. En GitHub, abre **Actions** y espera a que termine el workflow `Desplegar web en GitHub Pages`.
-5. Abre `https://y0selin.github.io/jumperNET/` y fuerza recarga con Ctrl+F5.
+5. Abre `https://fmuelab.github.io/jumperNET-v2/` y fuerza recarga con Ctrl+F5.
 
 ## Probar antes de publicar
 ```bash

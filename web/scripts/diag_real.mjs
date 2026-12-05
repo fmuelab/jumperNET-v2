@@ -6,7 +6,7 @@
  */
 import puppeteer from "puppeteer-core";
 
-const URL_APP = process.argv[2] || "https://y0selin.github.io/jumperNET/";
+const URL_APP = process.argv[2] || "https://fmuelab.github.io/jumperNET-v2/";
 const EMAIL = `diag${Date.now() % 100000}@prueba.es`;
 const CLAVE = "DiagDePrueba123-$";
 

@@ -20,11 +20,11 @@ Servir la API por **HTTPS real** con Let's Encrypt en `jumpernet.duckdns.org`, r
 ### 2. CORS restringido a la URL de GitHub Pages
 En la API (`servicios/api/main.py`) se anadió `CORSMiddleware` configurado por `.env`:
 ```
-CORS_ORIGINS=https://y0selin.github.io
+CORS_ORIGINS=https://fmuelab.github.io
 ```
 - Cabeceras permitidas: `Authorization`, `Content-Type` (lo que la web de Fase 6 necesita).
 - Métodos: `GET`, `POST`, `DELETE`.
-- **Prueba real**: petición con `Origin: https://y0selin.github.io` recibe `access-control-allow-origin: https://y0selin.github.io`. Petición con `Origin: https://malicioso.example.com` **no** recibe ninguna cabecera CORS (el navegador la bloquea). Quedó plasmado en la evidencia de la fase.
+- **Prueba real**: petición con `Origin: https://fmuelab.github.io` recibe `access-control-allow-origin: https://fmuelab.github.io`. Petición con `Origin: https://malicioso.example.com` **no** recibe ninguna cabecera CORS (el navegador la bloquea). Quedó plasmado en la evidencia de la fase.
 
 ### 3. Firewall del host: iptables con persistencia
 - Antes de tocar nada, **copia de seguridad** (regla 7 del proyecto):

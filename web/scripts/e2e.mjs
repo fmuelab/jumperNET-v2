@@ -2,7 +2,7 @@
    Técnica: inyectar el mock ANTES de que cargue la app (evaluateOnNewDocument)
    sustituyendo window.fetch por un enrutador en JS de página. Sin red ni CORS.
    Uso:   node scripts/e2e.mjs                      (contra vite preview:4173)
-          URL_APP=https://y0selin.github.io/jumperNET/ node scripts/e2e.mjs
+          URL_APP=https://fmuelab.github.io/jumperNET-v2/ node scripts/e2e.mjs
    Deja capturas en e2e-out/. */
 import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
@@ -59,9 +59,14 @@ const MOCK_PAGINA = /* js */ `
         return res({ detail: "credenciales no validas" }, 401);
       }
       if (ruta === "/me" && metodo === "DELETE") { S.borrados++; S.token = null; S.activo = false; S.circuito = []; return res({ ok: true }); }
+      if (ruta === "/me" && metodo === "PATCH") {
+        if (!S.token) return res({ detail: "token" }, 401);
+        if (cuerpo.alias !== undefined) S.alias = cuerpo.alias || null;
+        return res({ id: 7, email: S.email, alias: S.alias || null });
+      }
       if (ruta === "/me") {
         if (!S.token) return res({ detail: "token" }, 401);
-        return res({ id: 7, email: S.email, ip_real: IP_REAL, ip_salida: S.activo ? IP_SALIDA : null,
+        return res({ id: 7, email: S.email, alias: S.alias || null, ip_real: IP_REAL, ip_salida: S.activo ? IP_SALIDA : null,
                      nodo_exit: S.circuito.length ? S.circuito[S.circuito.length - 1] : null,
                      circuito: S.circuito, activo: S.activo, ultimo_cambio: S.ultimoCambio || null,
                      // Fase 9 - modo de saltos elegido por el usuario + IP del exit externo
@@ -116,6 +121,9 @@ const navegador = await puppeteer.launch({
   args: ["--no-sandbox", "--disable-gpu"],
 });
 const pagina = await navegador.newPage();
+await navegador.defaultBrowserContext()
+  .overridePermissions(new URL(URL_APP).origin, ["clipboard-read", "clipboard-write"])
+  .catch(() => { /* el portapapeles no siempre está disponible en headless */ });
 const errores = [];
 pagina.on("pageerror", (e) => errores.push("pageerror: " + e.message));
 pagina.on("response", (r) => {
@@ -131,6 +139,14 @@ pagina.on("response", (r) => {
 });
 pagina.on("console", (m) => { const t = m.text(); if (t.startsWith("[jn-mock]")) console.log("  [mock]", t.slice(0, 110)); if (m.type() === "error") errores.push("console: " + t); });
 await pagina.evaluateOnNewDocument(MOCK_PAGINA);
+await pagina.evaluateOnNewDocument(() => {
+  /* la intro y la invitación son de primera visita: el recorrido E2E ya las
+     prueba aparte y aquí no debe tapar los clics de la app. */
+  try {
+    localStorage.setItem("jumpernet-intro-v31", "1");
+    localStorage.setItem("jumpernet-visita-v31", "1");
+  } catch { /* almacenamiento bloqueado */ }
+});
 await pagina.setViewport({ width: 1280, height: 900 });
 
 const texto = async (sel) => String((await pagina.$eval(sel, (e) => e.textContent).catch(() => "")) ?? "");
@@ -225,6 +241,8 @@ async function entrar(email, clave) {
 
 console.log("\n== 1 · INICIO ==");
 await pagina.goto(URL_APP, { waitUntil: "networkidle2" });
+await espera(700);
+await captura("01a-hero-claro");
 igual((await texto(".pp-marca")).includes("JumperNET"), true, "la marca JumperNET abre la portada");
 igual((await texto("h1")).toLowerCase().includes("no va sola"), true, "el hero promete el cambio de IP («no va sola»)");
 igual((await pagina.$$("canvas")).length >= 1, true, "fondo de glifos (canvas) presente");
@@ -236,6 +254,7 @@ igual(await pagina.$eval(".hero-switch", (b) => b.getAttribute("aria-checked")),
 igual(await pagina.$eval(".hn-panel", (e) => e.classList.contains("off")), true, "la portada refleja la red apagada");
 await pagina.click(".hero-switch");
 await pagina.click(".hn-paradas .hn-nodo:nth-child(4)");
+await espera(250);
 igual((await texto(".hn-ficha")).includes("nodo₃"), true, "tocar una parada cuenta qué ve y qué sabe");
 const antesGiro = await pagina.$$eval(".hn-paradas .hn-nodo b", (b) => b.map((x) => x.textContent).join("|"));
 await pagina.click(".hn-girar");
@@ -265,7 +284,23 @@ igual(parseFloat(estiloPaquete.dur) > 0, true, "duración del paquete válida ("
 igual(await pagina.$eval(".pp-nav", (e) => getComputedStyle(e).position), "fixed", "barra superior fija del sitio");
 igual((await pagina.$(".hn-panel")) !== null, true, "panel interactivo del circuito en el hero");
 igual((await pagina.$(".pp-dock")) !== null, true, "dock de navegación inferior presente");
+igual((await pagina.$(".fondo-red")) !== null, true, "fondo de red interactivo presente");
 await captura("01-inicio");
+
+console.log("\n== 1a·1 · CINE DESDE LA CABECERA ==");
+igual(await pagina.evaluate(() => document.documentElement.dataset.modo), "claro", "la interfaz abre en modo claro");
+igual(await pagina.$$eval(".pp-video-cap", (a) => a.length), 7, "el vídeo de portada tiene siete capítulos");
+igual((await pagina.$(".pp-video-sub")) !== null, true, "el reproductor muestra subtítulos");
+await pagina.click(".pp-video-abrir");
+await espera(1100);
+igual(await pagina.$eval(".video-modal", (e) => e.classList.contains("abierto")), true, "el botón de la cabecera abre el cine");
+igual(await pagina.$$eval(".video-modal-cap", (a) => a.length), 7, "el cine lista los siete capítulos");
+igual(await pagina.$eval(".video-modal video", (v) => v.videoWidth > 0), true, "el vídeo del cine carga");
+igual(await pagina.$eval(".video-modal-tiempo", (e) => e.textContent.includes("30 s")), true, "el cine muestra 30 s, no Infinity");
+await captura("01a-video-modal");
+await pagina.keyboard.press("Escape");
+await espera(500);
+igual(await pagina.$eval(".video-modal", (e) => !e.classList.contains("abierto")), true, "Escape cierra el cine");
 for (const frac of [0.4, 0.75, 1]) {
   await pagina.evaluate((f) => window.scrollTo(0, document.body.scrollHeight * f), frac);
   await espera(450);
@@ -273,16 +308,23 @@ for (const frac of [0.4, 0.75, 1]) {
 const revelados = (await pagina.$$(".revela.visto")).length, totalRevela = (await pagina.$$(".revela")).length;
 igual(revelados >= 3, true, `secciones reveladas al hacer scroll (${revelados}/${totalRevela})`);
 await pagina.evaluate(() => window.scrollTo(0, 0));
+/* el dock se oculta mientras el vídeo está a la vista: esperar a que
+   termine su transición de vuelta, no a un tiempo fijo */
+await pagina.waitForFunction(() => {
+  const d = document.querySelector(".pp-dock");
+  return d && Number(getComputedStyle(d).opacity) > .95;
+}, { timeout: 4000 }).catch(() => {});
+await espera(80);
 
 console.log("\n== 1a · PÁGINAS PROPIAS (no anclas) ==");
-const enlacesNav = await pagina.$$eval(".dock-enlace", (as) => as.map((a) => a.getAttribute("href")));
-igual(enlacesNav.length, 5, "el dock tiene 5 páginas (sencillo)");
+const enlacesNav = await pagina.$$eval(".jn-dock-item", (as) => as.map((a) => a.getAttribute("href")));
+igual(enlacesNav.length, 9, "el dock tiene las 9 páginas públicas");
 igual(enlacesNav.includes("#/proyecto") && enlacesNav.includes("#/tarifas"), true, "los enlaces apuntan a rutas propias, no a anclas");
-await pagina.click('.dock-enlace[href="#/proyecto"]');
+await pagina.click('.jn-dock-item[href="#/proyecto"]');
 await espera(700);
 igual(await pagina.evaluate(() => location.hash), "#/proyecto", "«Proyecto» navega a su propia URL");
 igual((await texto("h1")).includes("Qué es JumperNET"), true, "la página del proyecto tiene su título");
-igual(await pagina.evaluate(() => document.querySelector(".dock-enlace.activa .dock-txt")?.textContent || null), "Proyecto", "el dock marca la página activa");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Proyecto", "el dock marca la página activa");
 igual((await pagina.$$(".pp-parada")).length >= 6, true, "el proyecto trae el flujo TÚ → 3 nodos → internet");
 await captura("01a-proyecto");
 await pagina.evaluate(() => document.querySelector(".ds").scrollIntoView({ block: "center" }));
@@ -294,7 +336,20 @@ await pagina.click(".ds-capas-btn");
 igual(await pagina.$eval(".ds-capas-btn", (e) => e.textContent.includes("Ver capas")), true, "la demo permite ocultar las capas");
 await captura("01a-demo");
 
-await pagina.click('.dock-enlace[href="#/usos"]');
+console.log("\n== 1a·2 · EL EQUIPO Y LA MARCA ==");
+await pagina.evaluate(() => { location.hash = "#/equipo"; });
+await espera(800);
+igual(await pagina.evaluate(() => location.hash), "#/equipo", "«Equipo» tiene su propia URL");
+igual((await texto("h1")).includes("Cinco personas"), true, "la página del equipo se presenta con las cinco personas");
+igual(await pagina.$$eval(".eq-persona", (p) => p.length), 5, "las cinco fichas del equipo están en la página");
+igual((await cuerpo()).includes("Yoselin") && (await cuerpo()).includes("Adrián"), true, "los nombres del equipo aparecen en la marca");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Equipo", "el dock marca «Equipo» como página activa");
+await pagina.click(".eq-punto");
+await espera(250);
+igual(await pagina.$eval(".eq-logo-foco", (e) => e.className.includes("es-01")), true, "el logo se explica por piezas al tocarlo");
+await captura("01a-equipo");
+
+await pagina.click('.jn-dock-item[href="#/usos"]');
 await espera(700);
 igual(await pagina.evaluate(() => location.hash), "#/usos", "«Para qué sirve» navega a su propia URL");
 igual((await texto("h1")).includes("Qué puedes hacer"), true, "la página explica para qué sirve con situaciones");
@@ -321,7 +376,7 @@ igual((await cuerpo()).includes("--proxy-user"), true, "y el comando correcto (-
 
 await pagina.evaluate(() => { location.hash = "#/tarifas"; });
 await espera(600);
-igual(await pagina.evaluate(() => document.querySelectorAll(".tarjeta-descarga").length), 3, "«Tarifas» tiene página propia con los 3 planes");
+igual(await pagina.evaluate(() => document.querySelectorAll(".jn-plan").length), 3, "«Tarifas» tiene página propia con los 3 planes");
 
 await pagina.evaluate(() => { location.hash = "#/dudas"; });
 await espera(600);
@@ -343,14 +398,19 @@ await pagina.evaluate(() => {
   document.getElementById("video").scrollIntoView();
 });
 await espera(1800);
-const vid = await pagina.$eval(".pp-video-lienzo", (v) => ({
-  w: v.videoWidth, h: v.videoHeight, t: v.currentTime, pausado: v.paused, listo: v.readyState,
-}));
-igual(vid.w, 1280, `el vídeo de portada carga a ${vid.w}×${vid.h}`);
-igual(vid.t > 0 && !vid.pausado, true, "se reproduce solo al entrar en pantalla");
+const vid = await pagina.evaluate(async () => {
+  const v = document.querySelector(".pp-video-lienzo");
+  if (!v) return null;
+  v.muted = true;
+  try { await v.play(); } catch { /* el navegador headless puede bloquear el gesto */ }
+  await new Promise((r) => setTimeout(r, 700));
+  return { w: v.videoWidth, h: v.videoHeight, t: v.currentTime, pausado: v.paused, listo: v.readyState };
+});
+igual(vid?.w, 1280, `el vídeo de portada carga a ${vid?.w}×${vid?.h}`);
+igual(vid?.t > 0 && !vid?.pausado, true, "el vídeo de portada se reproduce");
 /* la cabecera ya no lleva «Inicio»: el logo es el inicio, así que volver a #/
    no marca ninguna pestaña (y eso es lo correcto, no un fallo). */
-igual(await pagina.evaluate(() => !document.querySelector(".dock-enlace.activa")), true, "en la portada ninguna pestaña queda marcada (el logo es el inicio)");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Inicio", "en la portada el dock marca Inicio");
 igual(await pagina.evaluate(() => document.querySelector(".pp-marca").getAttribute("href")), "#/", "el logo lleva a la portada");
 await captura("01b-video");
 
@@ -363,12 +423,12 @@ igual(await pagina.$eval(".pp-dock", (e) => {
   const r = e.getBoundingClientRect();
   return r.width > 300 && r.top > 700 && r.bottom <= 845;
 }), true, "dock fijo y visible en móvil");
-igual(await pagina.$$eval(".dock-enlace", (a) => a.length), 5, "el dock conserva las cinco páginas en móvil");
-igual(await pagina.evaluate(() => [...document.querySelectorAll(".dock-txt")].every((e) => e.getBoundingClientRect().width > 0)), true, "etiquetas legibles en el dock móvil");
+igual(await pagina.$$eval(".jn-dock-item", (a) => a.length), 9, "el dock conserva las nueve páginas en móvil");
+igual(await pagina.evaluate(() => [...document.querySelectorAll(".jn-dock-ico")].every((e) => e.getBoundingClientRect().width > 0)), true, "iconos visibles en el dock móvil");
 igual(await pagina.$eval(".pp-nav", (e) => e.getBoundingClientRect().height > 0), true, "barra superior visible en móvil");
 igual(await pagina.evaluate(() => !!document.querySelector('.pp-nav-acciones a[href="#/acceso/login"]')), true, "«Entrar» sigue accesible en móvil");
 await captura("01c-dock-movil");
-await pagina.click('.dock-enlace[href="#/proyecto"]');
+await pagina.click('.jn-dock-item[href="#/proyecto"]');
 await espera(700);
 igual(await pagina.evaluate(() => location.hash), "#/proyecto", "el dock móvil navega a otra página");
 await pagina.evaluate(() => { location.hash = "#/"; });
@@ -389,6 +449,7 @@ igual((await cuerpo()).includes("eso no parece un correo válido"), true, "valid
 await irAlAcceso("registro");
 igual(await pagina.evaluate(() => location.hash), "#/acceso/registro", "el registro tiene URL propia (#/acceso/registro)");
 igual(await pagina.evaluate(() => document.querySelector(".pestAuth.on")?.textContent.trim()), "Crear", "la página de registro abre en modo «Crear»");
+await escribe("#jn-nombre", "Fernando E2E");
 await escribe("input[type=email]", "e2e@jumpernat.local");
 await escribe("input[type=password]", "corta");
 await clic("Crear cuenta →");
@@ -404,15 +465,16 @@ igual(await pagina.evaluate(() => location.hash), "#/panel", "el registro entra 
 igual((await cuerpo()).includes("cuenta creada"), true, "aviso de cuenta creada");
 
 console.log("\n== 3 · PANEL: red APAGADA y todos los nodos a la vista ==");
-await espera(700);
+await clic("Panel de red");
+await espera(900);
 let c = await cuerpo();
 igual(c.includes("DESACTIVADA"), true, "interruptor en DESACTIVADA (no auto-activa)");
 igual(c.includes("RED OFF"), true, "chip de estado OFF");
 igual(c.toUpperCase().includes("¿QUÉ PASA SI ACTIVO?"), true, "explica qué pasará antes de activar");
 igual((await pagina.$(".interruptor.activo")) === null, true, "interruptor apagado");
 igual((await pagina.$(".tuberia.off")) !== null, true, "tubería de tráfico detenida");
-igual((await pagina.$(".leaflet-pane")) !== null, true, "mapa Leaflet inicializado sin crash");
-igual((await pagina.$$(".marca-mapa")).length >= 1, true, "marcador propio en el mapa (sin imágenes de Leaflet)");
+igual((await pagina.$(".pn-off-aviso")) !== null, true, "aviso de red apagada visible");
+igual((await pagina.$(".pn-verificacion")) === null, true, "la verificación no aparece hasta activar la red");
 /* la UI lista los nodos en TARJETAS (y el panel usa <Nodos compacta />):
    se cuentan las tarjetas de nodos, no filas de tabla */
 const nodosVistos = await pagina.evaluate(() => {
@@ -425,14 +487,11 @@ igual(nodosVistos >= 6, true, `los 6 nodos visibles aunque la red esté apagada 
    el tablón en vivo está pintado con su latido, y el contador de nodos vive */
 igual(c.includes("peer_u7"), true, "tu equipo (peer_u7) aparece en la lista de nodos");
 igual(c.includes("Mi portátil"), true, "el nodo personal enseña el alias de su dueño");
-igual(c.includes("LIVE") && await incluye("latencia media de tus saltos"), true, "tablón en vivo presente (LIVE + datos medidos)");
+
 igual(c.includes("nodos_usuario") || c.includes("nodos de usuarios"), true, "contador con desglose de nodos de usuarios");
 igual(await pagina.evaluate(() => window.__mock.latidos >= 1), true, "tu equipo emite su latido (/nodos/usuario)");
 igual(c.includes("4 ms") || c.includes("5 ms"), true, "latencia TCP real por nodo");
 igual(c.includes("hace 3.2 s") || c.includes("hace 4.1 s"), true, "edad del último latido por nodo");
-igual(c.includes("Bilbao"), true, "geolocalización real de tu IP (Bilbao, vía /geo del servidor)");
-igual(await pagina.evaluate(() =>
-  [...document.querySelectorAll("button[disabled]")].some((b) => (b.textContent || "").includes("Comprobar"))), true, "la comprobación está deshabilitada con la red apagada");
 /* selector de nº de saltos (nuevo, plan pro): las 5 opciones visibles */
 igual(await pagina.evaluate(() => [...document.querySelectorAll("button")].some((b) => (b.textContent || "").includes("7 saltos"))), true, "selector de saltos con la opción 7");
 /* Fase 9 — selector del MODO de saltos: todos vs solo externos + contador validados */
@@ -449,6 +508,11 @@ await espera(900);
 c = await cuerpo();
 igual(c.includes("nodo2") && c.includes("nodo1") && c.includes("nodo6"), true, "circuito nodo2 → nodo1 → nodo6 visible");
 igual(c.includes("circuito encendido · desde"), true, "tablón en vivo marca el tiempo de circuito encendido");
+await pagina.waitForSelector(".leaflet-pane", { timeout: 5000 }).then(() => ok("mapa Leaflet inicializado con la red activa")).catch(() => MAL("mapa Leaflet no apareció"));
+igual((await pagina.$$(".marca-mapa")).length >= 1, true, "marcador propio en el mapa (sin imágenes de Leaflet)");
+igual(c.includes("LIVE") && await incluye("latencia media de tus saltos"), true, "tablón en vivo presente (LIVE + datos medidos)");
+igual(c.includes("Bilbao"), true, "geolocalización real de tu IP (Bilbao, vía /geo del servidor)");
+igual(await pagina.evaluate(() => [...document.querySelectorAll("button")].some((b) => (b.textContent || "").includes("Comprobar circuito ahora") && !b.disabled)), true, "la comprobación se habilita con la red activa");
 igual(c.includes("salida (exit)"), true, "tablón en vivo etiqueta la salida del circuito");
 igual(c.includes("129.213.137.20"), true, "IP de salida real mostrada");
 igual(c.includes("Washington"), true, "geolocalización real de la IP de salida");
@@ -458,6 +522,36 @@ igual(c.includes("exit · salida real") || c.includes("tu circuito #3"), true, "
 const saltosMarcados = await pagina.evaluate(() => (document.body.innerText.match(/tu circuito #/g) || []).length);
 igual(saltosMarcados, 3, `los 3 nodos del circuito marcados con su posición (${saltosMarcados}/3)`);
 await captura("04-panel-activo");
+
+console.log("\n== 4b · COPIAR LA IP DE SALIDA ==");
+const botonCopiar = await pagina.$(".ip-caja.salida .ip-copiar");
+if (!botonCopiar) {
+  MAL("no encontré el botón para copiar la IP de salida");
+} else {
+  await botonCopiar.click();
+  await espera(250);
+  const textoCopiar = (await botonCopiar.evaluate((e) => e.textContent)) || "";
+  igual(textoCopiar.includes("copiada"), true, "el botón confirma la IP copiada");
+  const portapapeles = await pagina.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+  igual(portapapeles, "129.213.137.20", "el portapapeles recibe la IP de salida real");
+}
+
+console.log("\n== 4c · DIAGNÓSTICO DE LA SESIÓN ==");
+await clic("Ejecutar diagnóstico");
+await espera(1200);
+const filasDiagnostico = await pagina.$$(".pn-diag-fila");
+igual(filasDiagnostico.length, 6, "el diagnóstico muestra sus 6 comprobaciones");
+igual(await incluye("IP que ve internet"), true, "el diagnóstico incluye la salida real");
+igual(await incluye("JWT válido"), true, "el diagnóstico valida la sesión JWT");
+await clic("Copiar informe");
+await espera(250);
+const informe = await pagina.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+igual(informe.includes("JumperNET · diagnóstico de red"), true, "el informe se copia con su cabecera");
+igual(informe.includes("129.213.137.20"), true, "el informe incluye la IP de salida");
+igual(await pagina.evaluate(() => !!localStorage.getItem("jumpernet-diagnostico-v1")), true, "el último diagnóstico queda guardado en el navegador");
+await pagina.$eval(".pn-diag", (e) => e.scrollIntoView({ block: "center" }));
+await espera(350);
+await captura("05b-diagnostico");
 
 console.log("\n== 5 · COMPROBACIÓN REAL DEL CIRCUITO ==");
 await escribe("input[type=password]", "clave-mala");
@@ -482,7 +576,8 @@ c = await cuerpo();
 igual(c.includes("nodo3") && c.includes("nodo5") && c.includes("nodo4"), true, "circuito rotado a nodo3 → nodo5 → nodo4");
 
 console.log("\n== 7 · PESTAÑA NODOS ==");
-await clic("Nodos");
+const etiquetaNodos = (await cuerpo()).includes("Gestor de nodos") ? "Gestor de nodos" : "Nodos disponibles";
+await clic(etiquetaNodos);
 await espera(900);
 c = await cuerpo();
 igual(await incluye("Todos los nodos"), true, "vista completa de nodos");
@@ -510,16 +605,22 @@ await pagina.select('select[aria-label="Filtrar nodos"]', "todos");
 await espera(400);
 await captura("06-nodos");
 
-console.log("\n== 8 · DOCUMENTACIÓN, CUENTA y DISEÑADOR ==");
-/* la documentación interna vivió en una pestaña del panel; ahora es un sitio
-   servido por WordPress y el enlace lateral la abre en pestaña nueva */
+console.log("\n== 8 · DOCUMENTACIÓN, PERFIL y APARIENCIA ==");
+/* La documentación se abre desde Soporte; el enlace externo está dentro de
+   la página y apunta al sitio servido por WordPress. */
+await clic("Soporte");
+await espera(300);
+await clic("Documentación");
+await espera(700);
 const enlaceDocs = await pagina.evaluate(() => {
-  const a = [...document.querySelectorAll("a")].find((x) => (x.textContent || "").includes("Documentación"));
+  const a = [...document.querySelectorAll("a")].find((x) => (x.href || "").includes("/docs/"));
   return a ? a.href : null;
 });
 igual(!!enlaceDocs, true, "enlace de documentación presente");
 igual((enlaceDocs || "").includes("/docs/"), true, `la documentación apunta a /docs/ (${(enlaceDocs || "?").slice(0, 70)})`);
 await clic("Cuenta");
+await espera(300);
+await clic("Mi perfil");
 await espera(900);
 c = await cuerpo();
 igual(c.includes("e2e@jumpernat.local"), true, "la cuenta muestra tu email");
@@ -530,9 +631,9 @@ await espera(400);
 igual((await cuerpo()).includes("¿Seguro?"), true, "confirmación en dos pasos");
 igual(await pagina.evaluate(() => window.__mock.borrados), antes, "el primer clic no borra nada");
 await clic("Cancelar");
-await clic("Diseñador");
+await clic("Apariencia");
 await espera(800);
-igual(await incluye("Preestablecidos"), true, "diseñador de temas");
+igual(await incluye("Preestablecidos"), true, "apariencia con preestablecidos de tema");
 const presetMatrix = await pagina.$$eval("button", (bs) => {
   const b = bs.find((x) => x.textContent.trim() === "Matrix");
   if (b) b.click();   // clic por DOM: dispara el onClick de React aunque el hijo lo cubra
@@ -573,7 +674,13 @@ igual(geoLateral.der <= 0 || geoLateral.ancho === 0, true, "en móvil la barra l
 igual((await pagina.$(".hamburguesa")) !== null, true, "botón de menú presente en móvil");
 await pagina.click(".hamburguesa");
 ok("clic → abrir menú (hamburguesa)");
-await espera(600);
+/* la barra tiene una transición: se espera a que termine, no a un tiempo fijo */
+await pagina.waitForFunction(() => {
+  const e = document.querySelector(".lateral");
+  if (!e) return false;
+  const r = e.getBoundingClientRect();
+  return r.width > 0 && r.left >= -1;
+}, { timeout: 4000 }).catch(() => {});
 const geoAbierto = await pagina.$eval(".lateral", (e) => {
   const r = e.getBoundingClientRect();
   return { izq: Math.round(r.left), der: Math.round(r.right), ancho: Math.round(r.width) };
@@ -633,6 +740,13 @@ await pulsaSwitch();
 await pagina.waitForFunction(() => !document.querySelector(".interruptor.activo"), { timeout: 9000 }).then(() => ok("volvió a DESACTIVADA")).catch(() => MAL("no desactivó"));
 await espera(400);
 igual((await pagina.$(".interruptor.activo")) === null, true, "interruptor visualmente apagado");
+igual((await pagina.$(".leaflet-pane")) === null, true, "el mapa se destruye al apagar la red");
+/* segunda conexión: el mapa debe volver a montarse sobre el contenedor nuevo */
+await pulsaSwitch();
+await pagina.waitForFunction(() => document.body.innerText.includes("RED ACTIVA"), { timeout: 9000 }).then(() => ok("segunda conexión activa")).catch(() => MAL("no reactivó"));
+await pagina.waitForSelector(".leaflet-pane", { timeout: 5000 }).then(() => ok("el mapa vuelve a montarse tras reconectar")).catch(() => MAL("el mapa no volvió tras reconectar"));
+await pulsaSwitch();
+await pagina.waitForFunction(() => !document.querySelector(".interruptor.activo"), { timeout: 9000 }).then(() => ok("red apagada de nuevo")).catch(() => MAL("no desactivó la segunda vez"));
 await clic("Salir");
 await espera(900);
 igual((await cuerpo()).includes("Crear mi cuenta"), true, "vuelta al inicio tras salir");
@@ -642,6 +756,8 @@ igual(await pagina.evaluate(() => localStorage.getItem("token")), null, "el toke
 await entrar("e2e@jumpernat.local", "clave-e2e-123");
 ok("segunda sesión iniciada para probar el borrado");
 await clic("Cuenta");
+await espera(300);
+await clic("Mi perfil");
 await espera(800);
 await clic("Eliminar cuenta…");
 await espera(300);

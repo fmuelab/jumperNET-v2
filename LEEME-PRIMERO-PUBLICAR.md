@@ -12,10 +12,10 @@
 
 1. Extrae el ZIP.
 2. Entra en la carpeta `jumperNET-mejorado` (NO subas la carpeta contenedora como subdirectorio).
-3. Copia TODO su contenido a la raíz de `Y0selin/jumperNET` conservando la estructura `.github/workflows/pages.yml`, `web/`, `servidor/`, etc.
+3. Copia TODO su contenido a la raíz de `fmuelab/jumperNET-v2` conservando la estructura `.github/workflows/pages.yml`, `web/`, `servidor/`, etc.
 4. En tu repositorio GitHub ve a Settings > Pages y en **Build and deployment > Source** selecciona **GitHub Actions**.
 5. Envía los cambios a `main` y espera a que termine el workflow **Desplegar web en GitHub Pages** en Actions.
-6. Visita https://y0selin.github.io/jumperNET/ y recarga con Ctrl+F5 si ves una versión almacenada.
+6. Visita https://fmuelab.github.io/jumperNET-v2/ y recarga con Ctrl+F5 si ves una versión almacenada.
 
 **IMPORTANTE:** NO selecciones Deploy from a branch (`main / root`) en Pages: en este repositorio la página React se compila desde `web/` mediante GitHub Actions. La raíz contiene el `index.html` histórico y no es la app premium.
 

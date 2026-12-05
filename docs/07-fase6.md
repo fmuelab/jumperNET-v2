@@ -7,7 +7,7 @@ rotar / desconectar, ver el **viaje en vivo** (mapa, nodos, IPs) y
 despliegue automático por **GitHub Actions** (compila con Node).
 
 ## URL
-`https://y0selin.github.io/jumperNET/`
+`https://fmuelab.github.io/jumperNET-v2/`
 
 ## Stack
 - **React 18 + Vite** (build con Node 20 en Actions, artefacto estático en Pages).
@@ -116,7 +116,7 @@ Pages configurado con fuente **GitHub Actions** → `.github/workflows/pages.yml
 ## Verificación
 - Build local: `npm run build` ✓ (47 módulos; ~109 KB gzip de JS, ~11,5 KB gzip de CSS).
 - **E2E real** con Chrome headless: `npm run test:e2e` (necesita `vite preview`
-  en el puerto 4173; con `URL_APP=https://y0selin.github.io/jumperNET/` se puede
+  en el puerto 4173; con `URL_APP=https://fmuelab.github.io/jumperNET-v2/` se puede
   apuntar al despliegue y comprobar el sitio publicado). Inyecta un mock de la API dentro de la página y recorre
   10 bloques: landing y glifos, animaciones vivas, validaciones y registro,
   panel con la red apagada, encender con el interruptor, girar, apagar, Info
@@ -133,9 +133,9 @@ Pages configurado con fuente **GitHub Actions** → `.github/workflows/pages.yml
   se veía en GitHub Pages (subruta). Solución: marcadores `divIcon` propios, sin
   imágenes de Leaflet. El E2E añade la comprobación `.marca-mapa` y, corriendo
   contra el sitio publicado, termina con **cero 404**.
-- Production: `https://y0selin.github.io/jumperNET/` sirve los assets del
+- Production: `https://fmuelab.github.io/jumperNET-v2/` sirve los assets del
   build React (HTTP 200) ✓.
 
 ## CORS
-Fase 4 restringe `CORS_ORIGINS` a `https://y0selin.github.io`; verificado
+Fase 4 restringe `CORS_ORIGINS` a `https://fmuelab.github.io`; verificado
 con login/`/me` reales desde el origen de Pages.
