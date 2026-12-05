@@ -17,8 +17,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
   gap: clamp(28px, 4.5vw, 64px);
-  align-items: center;
+  align-items: start;
 }
+
+/* el titular arranca a la altura del vídeo, sin un hueco enorme encima */
+.pgs-hero-txt { padding-top: 4px; }
 
 .pgs-eyebrow {
   display: inline-flex;
@@ -116,6 +119,11 @@
 
 /* el vídeo ya trae su propio pie y capítulos: sin margen extra */
 .pgs-hero-visual .hn-video-hero { margin: 0; }
+
+/* a una sola columna el vídeo abre la portada: reglas antiguas lo mandaban al final */
+@media (max-width: 880px) {
+  .pgs-hero-visual .hn-video-hero { order: -1; }
+}
 
 .pgs-simulador { min-width: 0; }
 
