@@ -12,7 +12,7 @@ Preparar el servidor Oracle Cloud (ARM, Ubuntu 24.04) para el proyecto: diagnós
 | Firewall previo | `sudo iptables -L -n` | INPUT: solo 22/TCP, 19132/UDP, 25565/TCP (servidor de Minecraft preexistente → **no tocar**). FORWARD con REJECT por defecto. |
 | Puertos en escucha | `sudo ss -tulpn` | Solo SSH y rpcbind; sin puertos conflictivos para 80/443/1080 |
 | Docker | `curl -fsSL https://get.docker.com \| sudo sh` | Docker 29.9.1 + Compose v5.6.0 |
-| Git | clone de Y0selin/jumperNET | OK, rama `main`. Nota: el repo estaba vacío, aunque GitHub Pages estuviera activado por el usuario: para la fase 6 tendrá que crear el workflow (`build` + `deploy-pages`) dentro del repo, porque este repositorio no contiene archivos. |
+| Git | clone de fmuelab/jumperNET-v2 | OK, rama `main`. Nota: el repo estaba vacío, aunque GitHub Pages estuviera activado por el usuario: para la fase 6 tendrá que crear el workflow (`build` + `deploy-pages`) dentro del repo, porque este repositorio no contiene archivos. |
 | Backup firewall | `sudo iptables-save > backups/iptables-pre-docker-20261015.rules` (backup ignorado en git, contiene nuestra topología de red) | OK |
 | DNS | `dig +short jumpernet.duckdns.org` desde el propio servidor | `129.213.137.20` — correcto |
 | Secretos | `.env` con `JWT_SECRET=$(openssl rand -hex 32)` | Generado y protegido en `.gitignore` |

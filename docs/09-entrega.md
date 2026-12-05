@@ -8,7 +8,7 @@ los nodos guarden nada del contenido ni del destino del usuario.
 
 | Capa | Servicio | Detalle |
 |---|---|---|
-| Web del panel | `index.html` (repo) | `https://y0selin.github.io/jumperNET/` (GitHub Pages) |
+| Web del panel | `index.html` (repo) | `https://fmuelab.github.io/jumperNET-v2/` (GitHub Pages) |
 | API HTTPS | `caddy` → `api` | `https://jumpernet.duckdns.org` · Let's Encrypt automático · CORS solo GitHub Pages |
 | SOCKS5 | `entrada` | `jumpernet.duckdns.org:1080` · RFC 1928 + user/pass RFC 1929 |
 | Nodos | `nodo1..nodo6` | reenvío ciego en `red_jumper` (sin publicar al host) |
@@ -35,7 +35,7 @@ bash ~/jumpernat/tests/run_all.sh      # 9/9 verde (EXIT=0)
 | `INTERNAL_TOKEN` | `.env` — token interno API↔nodos↔entrada (nunca en Git) |
 | `JWT_SECRET` | `.env` — firma de los tokens de sesión |
 | `DOMINIO` | `.env` — `jumpernet.duckdns.org` |
-| `CORS_ORIGINS` | `.env` — `https://y0selin.github.io` |
+| `CORS_ORIGINS` | `.env` — `https://fmuelab.github.io` |
 | Clave SSH GitHub | `~/.ssh/github_ed25519` en el servidor (deploy key del repo) |
 | Clave SSH oracle | `/home/kali/Desktop/JumperNET/id_rsa` en tu PC (repositorio local) |
 | BD de usuarios | `~/jumpernat/data/jumpernat.db` (SQLite, contraseñas argon2) |
@@ -61,15 +61,15 @@ proxy SOCKS5 host `jumpernet.duckdns.org`, puerto `1080`, con usuario y clave.
    curl -fsSL https://get.docker.com | sh
    ```
 3. **Clave SSH de GitHub** (la misma o nueva): `ssh-keygen`
-   → añadir como Deploy key del repo `Y0selin/jumperNET`
-   → `GIT_SSH_COMMAND="ssh -i <clave>" git clone git@github.com:Y0selin/jumperNET.git ~/jumpernat`
+   → añadir como Deploy key del repo `fmuelab/jumperNET-v2`
+   → `GIT_SSH_COMMAND="ssh -i <clave>" git clone git@github.com:fmuelab/jumperNET-v2.git ~/jumpernat`
 4. Recrear `.env` (los secretos NO están en Git, por eso hay que reescribirlos):
    ```bash
    cat > ~/jumpernat/.env <<'FIN'
    DOMINIO=jumpernet.duckdns.org
    INTERNAL_TOKEN=<valor-nuevo-o-anterior>
    JWT_SECRET=<valor-nuevo>
-   CORS_ORIGINS=https://y0selin.github.io
+   CORS_ORIGINS=https://fmuelab.github.io
    JWT_SEGUNDOS=7200
    MAX_USUARIOS=500
    FIN
@@ -88,7 +88,7 @@ proxy SOCKS5 host `jumpernet.duckdns.org`, puerto `1080`, con usuario y clave.
 
 | Ítem | Estado |
 |---|---|
-| Fase 6: web en **GitHub Pages** desplegada con Actions (`pages.yml`) | ✅ https://y0selin.github.io/jumperNET/ (HTTP 200 + API/CORS OK) |
+| Fase 6: web en **GitHub Pages** desplegada con Actions (`pages.yml`) | ✅ https://fmuelab.github.io/jumperNET-v2/ (HTTP 200 + API/CORS OK) |
 | Fase 8: cifrado en capas (ChaCha20-Poly1305 JENC entrada↔exit) + viaje en vivo en el panel | ✅ run_all 10/10 |
 | Certificado TLS | Let's Encrypt renueva automático (Caddy), sin acción |
 | Copia de la BD | `~/jumpernat/data/`: hacer backup manual si quieres conservar usuarios |
