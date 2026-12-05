@@ -77,29 +77,6 @@
   margin-top: 22px;
 }
 
-.pgs-video {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 4px;
-  border: 0;
-  background: none;
-  color: var(--texto-suave);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: color .2s ease;
-}
-
-.pgs-video:hover { color: var(--texto); }
-
-.pgs-video i {
-  font-style: normal;
-  font-family: var(--fuente-mono);
-  font-size: 10px;
-  opacity: .65;
-}
-
 .pgs-cifras {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -130,7 +107,17 @@
   color: var(--texto-suave);
 }
 
-.pgs-hero-visual { min-width: 0; }
+.pgs-hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* el vídeo ya trae su propio pie y capítulos: sin margen extra */
+.pgs-hero-visual .hn-video-hero { margin: 0; }
+
+.pgs-simulador { min-width: 0; }
 
 /* ── bloques ──────────────────────────────────────────────── */
 

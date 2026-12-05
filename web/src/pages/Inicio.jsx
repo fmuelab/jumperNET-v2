@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import VideoPortada from "../components/VideoPortada.jsx";
 import CircuitoHero from "../components/CircuitoHero.jsx";
 import Comparador from "../components/Comparador.jsx";
 import VideoViaje from "../components/VideoViaje.jsx";
@@ -103,10 +104,6 @@ export default function Inicio() {
               Crear cuenta gratis <span aria-hidden>→</span>
             </a>
             <a className="btn grande" href="#/funciona">Cómo funciona</a>
-            <button type="button" className="pgs-video" data-tour="video"
-              onClick={() => window.dispatchEvent(new Event("jumpernet-video"))}>
-              <span aria-hidden>▶</span> Ver el vídeo <i>30 s</i>
-            </button>
           </div>
 
           <dl className="pgs-cifras">
@@ -123,8 +120,13 @@ export default function Inicio() {
           </p>
         </div>
 
-        <div className="pgs-hero-visual" data-tour="simulador">
-          <CircuitoHero />
+        <div className="pgs-hero-visual">
+          <div className="hn-video-hero" data-tour="video">
+            <VideoPortada />
+          </div>
+          <div className="pgs-simulador" data-tour="simulador">
+            <CircuitoHero />
+          </div>
         </div>
       </section>
 
