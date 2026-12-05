@@ -16,3 +16,6 @@ descargas/
 # respaldos locales antes de cada rediseño (no se versionan)
 .respaldo/
 navegador/wp-theme/jumpernet-child/.respaldo/
+
+# repo local del README de perfil (se publica aparte, en fmuelab/fmuelab)
+perfil-github/
