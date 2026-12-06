@@ -7,6 +7,10 @@ data/
 web/node_modules/
 web/extension/dist/
 web/dist/
+
+# capturas y salidas de la prueba E2E (se regeneran con scripts/e2e.mjs)
+web/e2e-out/
+web/e2e-publicado/
 descargas/
 
 # excepción: las descargas oficiales del agente de salida SÍ van al repo (las sirve Pages)
