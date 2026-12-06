@@ -147,7 +147,7 @@ Windows y Linux, para Chrome/Edge/Brave y Firefox. Detalle de instalación en
 |---|---|---|
 | Integral (fases 1–10, 16 pasos) | `sudo bash tests/run_all.sh` | saltos encadenados, circuitos por API, ciclo de usuario, HTTPS/CORS, SOCKS5 (auth, bloqueos de destino y puerto), salida con la IP pública REAL (5.5), cifrado JENC (8.1), nodos personales/peers con token de peer y auto-reparación de circuitos con hop muerto (9.x) y modo SÓLO EXTERNOS: circuito que salta solo por equipos de usuarios (10.1). Necesita Docker y el stack levantado. |
 | Cambio de IP real | `bash tests/ip_publica_real.sh` (desde TU máquina) | mide tu IP directa y la que ve el destino a través del SOCKS5: comprueba que la IP pública cambia de verdad (`tu-IP -> la-del-exit`) y que el panel anuncia la misma IP de salida. No necesita Docker, solo que tu red esté encendida. |
-| Panel web (E2E) | `cd web && npm run test:e2e` | Chrome headless con la API simulada: 72 comprobaciones (inicio, validaciones, registro y login, red apagada por defecto, encender/girar/apagar con el interruptor, Info, Cuenta con baja en dos pasos, responsive a 390 px, presets y cierre de sesión). Requiere `npm run preview` en el puerto 4173. Deja capturas en `web/e2e-out/`. |
+| Panel web (E2E) | `cd web && npm run test:e2e` | Chrome headless con la API simulada: 220 comprobaciones (inicio, secciones y pestañas, aviso legal, validaciones, registro y login, red apagada por defecto, encender/girar/apagar con el interruptor, Info, Cuenta con baja en dos pasos, responsive a 390 px, presets y cierre de sesión). Requiere `npm run preview` en el puerto 4173. Deja capturas en `web/e2e-out/`. |
 | Panel desplegado | `URL_APP=https://fmuelab.github.io/jumperNET-v2/ npm run test:e2e` | El mismo recorrido contra el sitio publicado, para cazar fallos que solo aparecen en la subruta de Pages (assets, iconos). |
 
 ## Seguridad y privacidad
@@ -165,6 +165,7 @@ Windows y Linux, para Chrome/Edge/Brave y Firefox. Detalle de instalación en
 
 ## Documentación
 
+- **[Instalación paso a paso](docs/13-instalacion.md)** — levantar el stack desde cero
 - [01-fase0.md](docs/01-fase0.md) — preparación y diagnóstico
 - [02-fase1.md](docs/02-fase1.md) — saltos manuales entre nodos
 - [03-fase2.md](docs/03-fase2.md) — registro de nodos y circuitos aleatorios
@@ -195,3 +196,9 @@ Guía completa con parámetros y pasos manuales: [migracion/README.md](migracion
 - Es un proyecto **educativo**: añade saltos y latencia real; no es anonimato de
   grado onion y no está pensado para juegos ni para evadir servicios.
 - Solo se permiten destinos en **puertos 80/443**.
+
+## Licencia
+
+Código bajo licencia **MIT** (ver [LICENSE](LICENSE)). El aviso legal completo —uso
+aceptable, datos que se guardan y responsabilidad— está en la web, en el pie de página:
+[aviso legal](https://fmuelab.github.io/jumperNET-v2/#/legal).

@@ -9,19 +9,50 @@ export const FRASES = [
   "solo se mueve si tú la enciendes…",
 ];
 
-/* Solo las páginas principales: la cabecera tiene que leerse de un vistazo.
-   Descargas y el resto siguen en el pie y en el directorio de la portada. */
-export const ENLACES = [
-  { ruta: "/", texto: "Inicio", corto: "Inicio", ico: "⌂" },
-  { ruta: "/usos", texto: "Para qué sirve", corto: "Usos", ico: "◎" },
-  { ruta: "/proyecto", texto: "Proyecto", corto: "Proyecto", ico: "◈" },
-  { ruta: "/equipo", texto: "El equipo", corto: "Equipo", ico: "✦" },
-  { ruta: "/funciona", texto: "Cómo funciona", corto: "Funciona", ico: "⌁" },
-  { ruta: "/lab", texto: "Laboratorio interactivo", corto: "Lab", ico: "⌘" },
-  { ruta: "/tarifas", texto: "Tarifas", corto: "Tarifas", ico: "◇" },
-  { ruta: "/dudas", texto: "Dudas", corto: "Dudas", ico: "?" },
-  { ruta: "/recursos", texto: "Recursos", corto: "Recursos", ico: "⌬" },
+/* El sitio se lee en cinco secciones. Las páginas que antes iban sueltas
+   (equipo, usos, laboratorio, dudas, descargas, vídeo) siguen existiendo y
+   conservan su URL, pero viven dentro de su sección con una pestaña. Así el
+   dock no crece y cada cosa tiene un sitio claro. */
+export const SECCIONES = [
+  { ruta: "/", texto: "Inicio", corto: "Inicio", ico: "⌂", paginas: [] },
+  {
+    ruta: "/proyecto", texto: "El proyecto", corto: "Proyecto", ico: "◈",
+    paginas: [
+      { ruta: "/proyecto", texto: "Qué es" },
+      { ruta: "/equipo", texto: "El equipo" },
+    ],
+  },
+  {
+    ruta: "/funciona", texto: "Cómo funciona", corto: "Funciona", ico: "⌁",
+    paginas: [
+      { ruta: "/funciona", texto: "Los cuatro pasos" },
+      { ruta: "/usos", texto: "Para qué sirve" },
+      { ruta: "/lab", texto: "Laboratorio" },
+    ],
+  },
+  { ruta: "/tarifas", texto: "Tarifas", corto: "Tarifas", ico: "◇", paginas: [] },
+  {
+    ruta: "/recursos", texto: "Recursos", corto: "Recursos", ico: "⌬",
+    paginas: [
+      { ruta: "/recursos", texto: "Documentación" },
+      { ruta: "/dudas", texto: "Dudas" },
+      { ruta: "/descargas", texto: "Descargas" },
+      { ruta: "/video", texto: "Vídeo" },
+    ],
+  },
 ];
+
+/* Lo que enseña el dock: una entrada por sección. */
+export const ENLACES = SECCIONES.map(({ paginas, ...enlace }) => enlace);
+
+/* Sección a la que pertenece una página (las sueltas no tienen pestañas). */
+export function seccionDe(ruta) {
+  const p = (ruta || "/").split("?")[0];
+  const seccion = SECCIONES.find(
+    (s) => s.ruta === p || (s.paginas || []).some((x) => x.ruta === p),
+  );
+  return seccion ? seccion.ruta : "/";
+}
 
 export const PIEZAS = [
   {

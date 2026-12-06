@@ -43,14 +43,10 @@ const PASOS = [
 ];
 
 const DESTINOS = [
-  { r: "/usos", n: "01", t: "Para qué sirve", d: "Cinco situaciones reales, con el circuito en la mano." },
-  { r: "/proyecto", n: "02", t: "El proyecto", d: "Qué es, qué resuelve y qué no promete." },
-  { r: "/funciona", n: "03", t: "Cómo funciona", d: "Cuatro pasos, el comando SOCKS5 y una terminal en vivo." },
-  { r: "/tarifas", n: "04", t: "Tarifas", d: "Free, Pro de 3 a 7 saltos y un plan a medida." },
-  { r: "/descargas", n: "05", t: "Descargas", d: "Extensión, navegador para Windows y Linux, y GitHub." },
-  { r: "/dudas", n: "06", t: "Dudas", d: "La IP, la latencia, lo que se guarda y en qué no se parece a Tor." },
-  { r: "/video", n: "07", t: "El viaje en vídeo", d: "El recorrido completo, parada a parada." },
-  { r: "/lab", n: "08", t: "Laboratorio", d: "Consola, explorador de nodos y simulador de fallos." },
+  { r: "/proyecto", n: "01", t: "El proyecto", d: "Qué es, qué resuelve, quién está detrás y qué no promete." },
+  { r: "/funciona", n: "02", t: "Cómo funciona", d: "Los cuatro pasos, para qué sirve, el comando SOCKS5 y el laboratorio." },
+  { r: "/tarifas", n: "03", t: "Tarifas", d: "Free, Pro de 3 a 7 saltos y un plan a medida." },
+  { r: "/recursos", n: "04", t: "Recursos", d: "Documentación, dudas, descargas y el viaje en vídeo." },
 ];
 
 export default function Inicio() {
@@ -286,10 +282,11 @@ export default function Inicio() {
           <span className="pgs-num mono">05</span>
           <div>
             <span className="migas">sigue explorando</span>
-            <h2 className="pgs-h2">Cada cosa, <span className="texto-gradiente">en su página</span></h2>
+            <h2 className="pgs-h2">Todo el sitio, <span className="texto-gradiente">en cuatro puertas</span></h2>
             <p className="pgs-sub">
-              Aquí ya solo queda la puerta de entrada. Lo que quieras saber tiene su
-              sitio, su URL y su enlace en el dock de abajo.
+              Cada sección tiene sus pestañas: el proyecto y el equipo, los pasos, los
+              usos y el laboratorio, las tarifas y los recursos. El dock de abajo solo
+              enseña esas cinco secciones.
             </p>
           </div>
         </header>

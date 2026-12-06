@@ -14,6 +14,7 @@ import VideoPagina from "./pages/VideoPagina.jsx";
 import Laboratorio from "./pages/Laboratorio.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Acceso from "./pages/Acceso.jsx";
+import Legal from "./pages/Legal.jsx";
 import { useRuta, baseRuta, ir } from "./lib/router.js";
 import { me, setToken, getToken, getUsuarioGuardado, guardaUsuario } from "./lib/api.js";
 import { aplicaTema, cargaTema } from "./lib/temas.js";
@@ -106,6 +107,7 @@ export default function App() {
     else if (activa === "/descargas") pagina = <DescargasPagina />;
     else if (activa === "/video") pagina = <VideoPagina />;
     else if (activa === "/lab") pagina = <Laboratorio />;
+    else if (activa === "/legal") pagina = <Legal />;
     else if (activa === "/checkout") pagina = <Checkout aviso={aviso} />;
     else if (activa === "/acceso") {
       pagina = <Acceso modo={ruta.includes("registro") ? "registro" : "login"} alEntrar={alEntrar} aviso={aviso} />;

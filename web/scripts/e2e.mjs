@@ -259,7 +259,7 @@ igual((await texto(".hn-ficha")).includes("nodo₃"), true, "tocar una parada cu
 const antesGiro = await pagina.$$eval(".hn-paradas .hn-nodo b", (b) => b.map((x) => x.textContent).join("|"));
 await pagina.click(".hn-girar");
 igual((await pagina.$$eval(".hn-paradas .hn-nodo b", (b) => b.map((x) => x.textContent).join("|"))) !== antesGiro, true, "«girar relés» cambia el circuito");
-igual(await pagina.$$eval(".pgs-dir a", (a) => a.length), 8, "directorio con las ocho páginas del sitio");
+igual(await pagina.$$eval(".pgs-dir a", (a) => a.map((x) => x.getAttribute("href")).join(" ")), "#/proyecto #/funciona #/tarifas #/recursos", "directorio con las cuatro secciones del sitio");
 igual(await pagina.$$eval(".pgs-pasos li", (l) => l.length), 4, "el recorrido trae sus cuatro pasos");
 igual(await pagina.$$eval(".pgs-metricas > div", (d) => d.length), 4, "cuatro cifras medidas en la portada");
 await pagina.click(".pgs-idea .pgs-mas");
@@ -350,13 +350,20 @@ await espera(80);
 
 console.log("\n== 1a · PÁGINAS PROPIAS (no anclas) ==");
 const enlacesNav = await pagina.$$eval(".jn-dock-item", (as) => as.map((a) => a.getAttribute("href")));
-igual(enlacesNav.length, 9, "el dock tiene las 9 páginas públicas");
+igual(enlacesNav.length, 5, "el dock reúne las cinco secciones del sitio");
 igual(enlacesNav.includes("#/proyecto") && enlacesNav.includes("#/tarifas"), true, "los enlaces apuntan a rutas propias, no a anclas");
 await pagina.click('.jn-dock-item[href="#/proyecto"]');
 await espera(700);
 igual(await pagina.evaluate(() => location.hash), "#/proyecto", "«Proyecto» navega a su propia URL");
 igual((await texto("h1")).includes("Qué es JumperNET"), true, "la página del proyecto tiene su título");
-igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Proyecto", "el dock marca la página activa");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Proyecto", "el dock marca la sección activa");
+igual(await pagina.$$eval(".sp-tab", (a) => a.map((x) => x.textContent.trim()).join(" | ")), "Qué es | El equipo", "el proyecto agrupa sus dos páginas en pestañas");
+igual(await pagina.evaluate(() => {
+  const t = document.querySelector(".sp-tabs")?.getBoundingClientRect();
+  const n = document.querySelector(".pp-nav")?.getBoundingClientRect();
+  return !!t && !!n && t.height > 0 && t.top >= n.bottom - 1;
+}), true, "las pestañas quedan visibles y por debajo de la barra fija");
+igual(await pagina.evaluate(() => window.scrollY), 0, "al cambiar de sección la página empieza arriba");
 igual((await pagina.$$(".pp-parada")).length >= 6, true, "el proyecto trae el flujo TÚ → 3 nodos → internet");
 await captura("01a-proyecto");
 await pagina.evaluate(() => document.querySelector(".ds").scrollIntoView({ block: "center" }));
@@ -375,15 +382,20 @@ igual(await pagina.evaluate(() => location.hash), "#/equipo", "«Equipo» tiene 
 igual((await texto("h1")).includes("Cinco personas"), true, "la página del equipo se presenta con las cinco personas");
 igual(await pagina.$$eval(".eq-persona", (p) => p.length), 5, "las cinco fichas del equipo están en la página");
 igual((await cuerpo()).includes("Yoselin") && (await cuerpo()).includes("Adrián"), true, "los nombres del equipo aparecen en la marca");
-igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Equipo", "el dock marca «Equipo» como página activa");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Proyecto", "al ver al equipo el dock sigue marcando su sección");
+igual(await pagina.evaluate(() => document.querySelector(".sp-tab.activa")?.textContent.trim() || null), "El equipo", "la pestaña «El equipo» queda activa");
 await pagina.click(".eq-punto");
 await espera(250);
 igual(await pagina.$eval(".eq-logo-foco", (e) => e.className.includes("es-01")), true, "el logo se explica por piezas al tocarlo");
 await captura("01a-equipo");
 
-await pagina.click('.jn-dock-item[href="#/usos"]');
+await pagina.click('.jn-dock-item[href="#/funciona"]');
 await espera(700);
-igual(await pagina.evaluate(() => location.hash), "#/usos", "«Para qué sirve» navega a su propia URL");
+igual(await pagina.$$eval(".sp-tab", (a) => a.length), 3, "«Cómo funciona» agrupa tres pestañas");
+await pagina.click('.sp-tab[href="#/usos"]');
+await espera(700);
+igual(await pagina.evaluate(() => location.hash), "#/usos", "«Para qué sirve» se abre desde la pestaña de su sección");
+igual(await pagina.evaluate(() => document.querySelector(".sp-tab.activa")?.textContent.trim() || null), "Para qué sirve", "la pestaña activa es la de la página abierta");
 igual((await texto("h1")).includes("Qué puedes hacer"), true, "la página explica para qué sirve con situaciones");
 igual(await pagina.$$eval(".us-tab", (b) => b.length), 5, "cinco escenarios de uso seleccionables");
 await pagina.click(".us-tab:nth-child(2)");
@@ -419,12 +431,20 @@ await espera(300);
 await pagina.evaluate(() => { location.hash = "#/descargas"; });
 await espera(600);
 igual(await incluye("Extensión"), true, "«Descargas» es una página con las entregas");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa .jn-dock-txt")?.textContent || null), "Recursos", "las descargas viven dentro de Recursos");
+
+await pagina.evaluate(() => { location.hash = "#/legal"; });
+await espera(600);
+igual((await texto("h1")).includes("Aviso legal"), true, "el aviso legal tiene página propia");
+igual((await cuerpo()).includes("MIT"), true, "el aviso legal explica la licencia MIT");
+igual(await pagina.evaluate(() => document.querySelector(".jn-dock-item.activa")), null, "el aviso legal no marca ninguna sección del dock");
 
 await pagina.evaluate(() => { location.hash = "#/"; });
 await espera(700);
 
 console.log("\n== 1b · VÍDEO DE PORTADA ==");
 igual(await pagina.evaluate(() => location.hash), "#/", "de vuelta en el inicio");
+igual(await pagina.evaluate(() => document.querySelector(".sp-tabs")), null, "la portada no muestra pestañas de sección");
 await pagina.evaluate(() => {
   document.documentElement.style.scrollBehavior = "auto";
   document.querySelector(".hn-video-hero").scrollIntoView();
@@ -467,14 +487,14 @@ igual(await pagina.$eval(".pp-dock", (e) => {
   const r = e.getBoundingClientRect();
   return r.width > 300 && r.top > 700 && r.bottom <= 845;
 }), true, "dock fijo y visible en móvil fuera del vídeo");
-igual(await pagina.$$eval(".jn-dock-item", (a) => a.length), 9, "el dock conserva las nueve páginas en móvil");
+igual(await pagina.$$eval(".jn-dock-item", (a) => a.length), 5, "el dock conserva las cinco secciones en móvil");
 igual(await pagina.evaluate(() => [...document.querySelectorAll(".jn-dock-ico")].every((e) => e.getBoundingClientRect().width > 0)), true, "iconos visibles en el dock móvil");
 igual(await pagina.$eval(".pp-nav", (e) => e.getBoundingClientRect().height > 0), true, "barra superior visible en móvil");
 igual(await pagina.evaluate(() => !!document.querySelector('.pp-nav-acciones a[href="#/acceso/login"]')), true, "«Entrar» sigue accesible en móvil");
 await captura("01c-dock-movil");
-await pagina.click('.jn-dock-item[href="#/usos"]');
+await pagina.click('.jn-dock-item[href="#/funciona"]');
 await espera(700);
-igual(await pagina.evaluate(() => location.hash), "#/usos", "el dock móvil navega a otra página");
+igual(await pagina.evaluate(() => location.hash), "#/funciona", "el dock móvil navega a otra sección");
 await pagina.evaluate(() => { location.hash = "#/"; });
 await espera(600);
 await pagina.setViewport({ width: 1280, height: 900 });

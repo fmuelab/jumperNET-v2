@@ -12,7 +12,7 @@ const ALIAS = { "/admin": "/panel/admin" };
 /* Páginas conocidas: sirven para reconocer una ruta «de verdad». */
 const PAGINAS = new Set([
   "panel", "acceso", "usos", "recursos", "proyecto", "equipo", "funciona",
-  "tarifas", "dudas", "descargas", "video", "lab", "checkout", "admin",
+  "tarifas", "dudas", "descargas", "video", "lab", "checkout", "admin", "legal",
 ]);
 
 /* Quien escribe /jumperNET/panel/admin o /admin en la barra tiene que llegar a
@@ -77,6 +77,11 @@ export function useRuta() {
       const antes = raiz.style.scrollBehavior;
       raiz.style.scrollBehavior = "auto";
       window.scrollTo(0, 0);
+      /* un scroll suave en curso (volver arriba, pulsar el dock a media
+         bajada) sigue animándose por encima del salto: asignar scrollTop
+         lo cancela de verdad y la página nueva empieza arriba del todo */
+      raiz.scrollTop = 0;
+      document.body.scrollTop = 0;
       raiz.style.scrollBehavior = antes;
     };
     window.addEventListener("hashchange", alCambiar);

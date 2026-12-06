@@ -13,6 +13,45 @@
 }
 @keyframes sp-entra { from { opacity: 0; transform: translateY(10px); } }
 
+/* ── pestañas de sección (sp-tabs) ──
+   Las páginas que van juntas se cambian desde aquí, así el dock solo
+   enseña las cinco secciones del sitio. */
+.sp-tabs {
+  margin-top: clamp(88px, 9vw, 106px);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.sp-tabs-tit {
+  font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--texto-suave); margin-right: 2px;
+}
+.sp-tabs-lista { display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-tab {
+  padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--borde);
+  color: var(--texto-suave); text-decoration: none;
+  font-size: 12.5px; font-weight: 600;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.sp-tab:hover { color: var(--texto); border-color: var(--acento-2); }
+.sp-tab.activa { color: #FFFFFF; border-color: transparent; background: var(--acento-2); }
+/* ── aviso legal: bloques de texto plano ── */
+.legal-bloques {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.legal-bloque { padding: 20px 22px; }
+.legal-tit { font-size: 15px; margin: 0 0 8px; letter-spacing: -.01em; }
+.legal-bloque .nota { line-height: 1.7; }
+.legal-bloque .nota + .nota { margin-top: 8px; }
+
+/* con pestañas, la página ya no necesita el hueco de la cabecera */
+.pp .sp-tabs + .sp-pagina { padding-top: 22px; }
+@media (max-width: 720px) {
+  .sp-tabs { margin-top: 88px; gap: 8px; }
+  .sp-tabs-tit { display: none; }
+  .pp .sp-tabs + .sp-pagina { padding-top: 16px; }
+}
+
 .sp-cargando { padding: 90px 0; text-align: center; color: var(--texto-suave); }
 
 /* enlaces con forma de botón: no pierden el subrayado del navegador */

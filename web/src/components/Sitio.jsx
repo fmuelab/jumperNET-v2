@@ -14,7 +14,7 @@ import Buscador from "./Buscador.jsx";
 import CarritoPanel from "./CarritoPanel.jsx";
 import PromoAviso from "./PromoAviso.jsx";
 import { useCarrito } from "../lib/carrito.js";
-import { ENLACES } from "../lib/contenido.js";
+import { ENLACES, SECCIONES, seccionDe } from "../lib/contenido.js";
 import { DOCS_URL } from "../lib/enlaces.js";
 import { NOMBRES } from "../lib/equipo.js";
 import { baseRuta } from "../lib/router.js";
@@ -39,19 +39,16 @@ const TITULOS = {
   "/lab": "Laboratorio interactivo",
   "/acceso": "Entrar o crear cuenta",
   "/checkout": "Contratación",
+  "/legal": "Aviso legal y licencia",
   "/panel": "Panel",
 };
 
 /* Iconos de línea del dock: nada de emojis ni glifos de fuente. */
 const DOCK_ICONOS = {
   "/": <><path d="M3 10.7 12 3l9 7.7" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></>,
-  "/usos": <><circle cx="12" cy="12" r="8.4" /><circle cx="12" cy="12" r="3.6" /><path d="M12 3.6V7M12 17v3.4M3.6 12H7M17 12h3.4" /></>,
   "/proyecto": <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
-  "/equipo": <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5" /><path d="M16 5.4a3 3 0 0 1 0 5.7M17.5 14.7c2 .7 3.5 2.4 3.5 5.3" /></>,
   "/funciona": <><circle cx="5" cy="6" r="2.2" /><circle cx="19" cy="6" r="2.2" /><circle cx="12" cy="18" r="2.2" /><path d="M7.2 6h9.6M6.5 8l4.3 7.8M17.5 8l-4.3 7.8" /></>,
-  "/lab": <><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="m7 9 2.7 2.7L7 14.4M12.5 14.5H17" /></>,
   "/tarifas": <><rect x="2.8" y="5" width="18.4" height="14" rx="2.5" /><path d="M2.8 9.6h18.4M6.5 14.8h4" /></>,
-  "/dudas": <><circle cx="12" cy="12" r="8.6" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.3c-.8.4-1.3 1-1.3 2" /><path d="M12 17.1h.01" /></>,
   "/recursos": <><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v15.5H6.2A2.2 2.2 0 0 0 4 20.7z" /><path d="M4 20.7V5.2M8 7h8M8 10.5h5" /></>,
 };
 
@@ -69,6 +66,12 @@ export default function Sitio({ ruta, enSesion, children }) {
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const carrito = useCarrito();
   const activa = baseRuta(ruta);
+  /* las páginas sueltas (entrar, pago, aviso legal) no pertenecen a ninguna
+     sección del dock y por eso no marcan nada como activo */
+  const seccionActiva = SECCIONES.some(
+    (s) => s.ruta === activa || s.paginas.some((p) => p.ruta === activa),
+  ) ? seccionDe(activa) : null;
+  const seccion = SECCIONES.find((s) => s.ruta === seccionActiva && s.paginas.length > 1) || null;
 
   useEffect(() => {
     const alScroll = () => {
@@ -244,6 +247,21 @@ export default function Sitio({ ruta, enSesion, children }) {
       </header>
 
       <main className="pp-main sp-main">
+        {seccion && (
+          <nav className="sp-tabs" aria-label={`Páginas de ${seccion.texto}`}>
+            <span className="sp-tabs-tit mono">{seccion.texto}</span>
+            <div className="sp-tabs-lista">
+              {seccion.paginas.map((p) => (
+                <a key={p.ruta} href={`#${p.ruta}`}
+                  className={`sp-tab ${activa === p.ruta ? "activa" : ""}`}
+                  aria-current={activa === p.ruta ? "page" : undefined}>
+                  {p.texto}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+
         <div className="sp-pagina" key={activa}>{children}</div>
       </main>
 
@@ -252,9 +270,9 @@ export default function Sitio({ ruta, enSesion, children }) {
         <div className="jn-dock-lista">
           {ENLACES.map((e) => (
             <a key={e.ruta} href={`#${e.ruta}`}
-              className={`jn-dock-item ${activa === e.ruta ? "activa" : ""}`}
+              className={`jn-dock-item ${seccionActiva === e.ruta ? "activa" : ""}`}
               data-tour={e.ruta === "/recursos" ? "recursos" : undefined}
-              aria-current={activa === e.ruta ? "page" : undefined}>
+              aria-current={seccionActiva === e.ruta ? "page" : undefined}>
               <span className="jn-dock-ico" aria-hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   {DOCK_ICONOS[e.ruta]}
@@ -322,11 +340,12 @@ export default function Sitio({ ruta, enSesion, children }) {
             <a href="#/dudas">Preguntas frecuentes</a>
             <a href="#/descargas">Descargas</a>
             <a href="#/video">El viaje en vídeo</a>
+            <a href="#/legal">Aviso legal y licencia</a>
           </div>
         </div>
 
         <p className="nota mono sp-pie-final">
-          © {new Date().getFullYear()} JumperNET · v{VERSION} · creado por {NOMBRES} · hecho para aprender cómo viaja (y cómo se protege) una conexión
+          © {new Date().getFullYear()} JumperNET · v{VERSION} · creado por {NOMBRES} · código bajo licencia MIT · hecho para aprender cómo viaja (y cómo se protege) una conexión
         </p>
       </footer>
 
