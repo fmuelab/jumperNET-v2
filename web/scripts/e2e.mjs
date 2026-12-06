@@ -244,9 +244,9 @@ await pagina.goto(URL_APP, { waitUntil: "networkidle2" });
 await espera(700);
 await captura("01a-hero-claro");
 igual((await texto(".pp-marca")).includes("JumperNET"), true, "la marca JumperNET abre la portada");
-igual((await texto("h1")).toLowerCase().includes("no va sola"), true, "el hero promete el cambio de IP («no va sola»)");
+igual((await texto(".pgs-lema")).toLowerCase().includes("no va sola"), true, "el hero promete el cambio de IP («no va sola»)");
 igual((await pagina.$$("canvas")).length >= 1, true, "fondo de glifos (canvas) presente");
-igual((await pagina.$$(".sp-tres-item")).length, 3, "tres ideas que explican el proyecto");
+igual((await pagina.$$(".pgs-idea")).length, 3, "tres ideas que explican el proyecto");
 igual(await pagina.$$eval(".hn-paradas .hn-nodo", (b) => b.length), 5, "el hero enseña las cinco paradas");
 igual(await pagina.$eval(".hn-panel", (e) => e.classList.contains("on")), true, "el circuito de portada arranca encendido");
 await pagina.click(".hero-switch");
@@ -259,21 +259,36 @@ igual((await texto(".hn-ficha")).includes("nodo₃"), true, "tocar una parada cu
 const antesGiro = await pagina.$$eval(".hn-paradas .hn-nodo b", (b) => b.map((x) => x.textContent).join("|"));
 await pagina.click(".hn-girar");
 igual((await pagina.$$eval(".hn-paradas .hn-nodo b", (b) => b.map((x) => x.textContent).join("|"))) !== antesGiro, true, "«girar relés» cambia el circuito");
-igual((await pagina.$$(".sp-dir")).length >= 5, true, "directorio con las páginas del sitio");
-igual(await pagina.$$eval(".sp-mapa-nodo", (b) => b.length), 5, "esquema del circuito con sus 5 paradas");
-await pagina.click(".sp-mapa-nodo:nth-child(2)");
-await espera(250);
-igual((await texto(".sp-mapa-det-n")).includes("nodo₁"), true, "tocar una parada explica qué ve y qué sabe");
-await pagina.click(".sp-mapa-acciones .btn.primario");
-await espera(1600);
-const avance = await pagina.$eval(".sp-mapa-paquete", (e) => parseFloat(e.style.left) || 0);
-igual(avance > 30, true, `el paquete cruza el esquema (${avance}%)`);
-await pagina.click(".sp-mapa-acciones .btn");
-igual(await pagina.$eval(".sp-mapa-paquete", (e) => e.classList.contains("con-capas")), true, "el botón enseña las capas sobre el paquete");
-await pagina.click(".sp-tres-item .sp-mas");
-igual(await pagina.$$eval(".sp-mas-txt", (p) => p.length), 1, "las ideas se despliegan al pulsar «saber más»");
+igual(await pagina.$$eval(".pgs-dir a", (a) => a.length), 8, "directorio con las ocho páginas del sitio");
+igual(await pagina.$$eval(".pgs-pasos li", (l) => l.length), 4, "el recorrido trae sus cuatro pasos");
+igual(await pagina.$$eval(".pgs-metricas > div", (d) => d.length), 4, "cuatro cifras medidas en la portada");
+await pagina.click(".pgs-idea .pgs-mas");
+await espera(200);
+igual(await pagina.$$eval(".pgs-idea-mas", (p) => p.length), 1, "las ideas se despliegan al pulsar «saber más»");
+/* Bloque 02: el comparador sustituye al viejo esquema del circuito. */
+const compCon = await pagina.evaluate(() => ({
+  paradas: document.querySelectorAll(".cmp-escena.con .cmp-parada").length,
+  ip: document.querySelector(".cmp-ip")?.textContent || "",
+}));
+igual(compCon.paradas, 5, "el comparador dibuja tú → 3 relés → web con el circuito encendido");
+await pagina.evaluate(() => [...document.querySelectorAll(".cmp-modos button")].find((b) => b.textContent.includes("Sin JumperNET"))?.click());
+await espera(300);
+const compSin = await pagina.evaluate(() => ({
+  paradas: document.querySelectorAll(".cmp-escena.sin .cmp-parada").length,
+  ip: document.querySelector(".cmp-ip")?.textContent || "",
+  datos: document.querySelector(".cmp-datos")?.textContent || "",
+}));
+igual(compSin.paradas, 3, "sin JumperNET la visita va por tres paradas");
+igual(compSin.ip !== compCon.ip, true, `la web ve otra IP en cada modo (${compCon.ip} → ${compSin.ip})`);
+igual(compSin.datos.includes("petición directa"), true, "el comparador explica qué ve el destino en conexión directa");
+await pagina.evaluate(() => [...document.querySelectorAll(".cmp-modos button")].find((b) => b.textContent.includes("Con JumperNET"))?.click());
+await espera(300);
+await pagina.click(".cmp-pie .btn.primario");
+await espera(400);
+igual(/en tránsito/.test(await texto(".cmp-pie .btn.primario")), true, "«probar el cambio» relanza el paquete por el circuito");
+await pagina.waitForFunction(() => /Probar el cambio/.test(document.querySelector(".cmp-pie .btn.primario")?.textContent || ""), { timeout: 5000 }).catch(() => {});
 igual((await pagina.$(".pp-progreso")) !== null, true, "la cabecera tiene barra de progreso de lectura");
-igual((await pagina.$(".pp-metricas")) !== null, true, "métricas vivas de la red");
+igual((await pagina.$(".pgs-metricas")) !== null, true, "métricas vivas de la red");
 igual((await pagina.$(".pp-video")) !== null, true, "vídeo de portada en el inicio");
 const estiloPaquete = await pagina.$eval(".hn-paquete", (e) => {
   const s = getComputedStyle(e); return { nom: s.animationName, iter: s.animationIterationCount, dur: s.animationDuration };
@@ -288,7 +303,8 @@ igual((await pagina.$(".fondo-red")) !== null, true, "fondo de red interactivo p
 await captura("01-inicio");
 
 console.log("\n== 1a·1 · CINE DESDE LA CABECERA ==");
-igual(await pagina.evaluate(() => document.documentElement.dataset.modo), "claro", "la interfaz abre en modo claro");
+/* el modo por defecto del producto es el oscuro (lib/modo.js); el claro es opcional */
+igual(await pagina.evaluate(() => document.documentElement.dataset.modo), "oscuro", "la interfaz abre en modo oscuro");
 igual(await pagina.$$eval(".pp-video-cap", (a) => a.length), 7, "el vídeo de portada tiene siete capítulos");
 igual((await pagina.$(".pp-video-sub")) !== null, true, "el reproductor muestra subtítulos");
 await pagina.click(".pp-video-abrir");
@@ -301,12 +317,28 @@ await captura("01a-video-modal");
 await pagina.keyboard.press("Escape");
 await espera(500);
 igual(await pagina.$eval(".video-modal", (e) => !e.classList.contains("abierto")), true, "Escape cierra el cine");
+/* scroll-behavior: smooth haría que 450 ms no bastasen para recorrer una
+   portada larga: se baja de golpe para medir el sitio de verdad. */
 for (const frac of [0.4, 0.75, 1]) {
-  await pagina.evaluate((f) => window.scrollTo(0, document.body.scrollHeight * f), frac);
+  await pagina.evaluate((f) => {
+    const html = document.documentElement;
+    const antes = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, document.body.scrollHeight * f);
+    html.style.scrollBehavior = antes;
+  }, frac);
   await espera(450);
 }
-const revelados = (await pagina.$$(".revela.visto")).length, totalRevela = (await pagina.$$(".revela")).length;
-igual(revelados >= 3, true, `secciones reveladas al hacer scroll (${revelados}/${totalRevela})`);
+/* La portada ya no usa el componente Revela: se comprueban sus cinco bloques
+   reales y que el último (la llamada final) aparece al bajar del todo. */
+const bloques = await pagina.$$eval(".pgs-bloque", (b) => b.length);
+igual(bloques, 5, `la portada reúne cinco bloques además del hero (${bloques})`);
+igual(await pagina.evaluate(() => {
+  const c = document.querySelector(".pgs-cta");
+  if (!c) return false;
+  const r = c.getBoundingClientRect();
+  return r.top < window.innerHeight && r.bottom > 0;
+}), true, "al bajar del todo se ve la llamada final «Enciende tu propia red»");
 await pagina.evaluate(() => window.scrollTo(0, 0));
 /* el dock se oculta mientras el vídeo está a la vista: esperar a que
    termine su transición de vuelta, no a un tiempo fijo */
@@ -395,7 +427,7 @@ console.log("\n== 1b · VÍDEO DE PORTADA ==");
 igual(await pagina.evaluate(() => location.hash), "#/", "de vuelta en el inicio");
 await pagina.evaluate(() => {
   document.documentElement.style.scrollBehavior = "auto";
-  document.getElementById("video").scrollIntoView();
+  document.querySelector(".hn-video-hero").scrollIntoView();
 });
 await espera(1800);
 const vid = await pagina.evaluate(async () => {
@@ -419,18 +451,30 @@ await pagina.setViewport({ width: 390, height: 844 });
 await espera(700);
 await pagina.evaluate(() => window.scrollTo(0, 0));
 await espera(500);
+/* En el inicio el vídeo ocupa el hero y el dock se esconde a propósito
+   mientras está a la vista (body.video-en-vista): se comprueba ese
+   comportamiento y, después, el dock en una página sin vídeo. */
+igual(await pagina.evaluate(() => document.body.classList.contains("video-en-vista")), true, "en móvil el vídeo ocupa el hero del inicio");
+igual(await pagina.$eval(".pp-dock", (e) => Number(getComputedStyle(e).opacity) < .05), true, "con el vídeo a la vista el dock se esconde (no tapa la portada)");
+await pagina.evaluate(() => { location.hash = "#/proyecto"; });
+await espera(800);
+await pagina.evaluate(() => window.scrollTo(0, 0));
+await pagina.waitForFunction(() => {
+  const d = document.querySelector(".pp-dock");
+  return d && Number(getComputedStyle(d).opacity) > .95;
+}, { timeout: 4000 }).catch(() => {});
 igual(await pagina.$eval(".pp-dock", (e) => {
   const r = e.getBoundingClientRect();
   return r.width > 300 && r.top > 700 && r.bottom <= 845;
-}), true, "dock fijo y visible en móvil");
+}), true, "dock fijo y visible en móvil fuera del vídeo");
 igual(await pagina.$$eval(".jn-dock-item", (a) => a.length), 9, "el dock conserva las nueve páginas en móvil");
 igual(await pagina.evaluate(() => [...document.querySelectorAll(".jn-dock-ico")].every((e) => e.getBoundingClientRect().width > 0)), true, "iconos visibles en el dock móvil");
 igual(await pagina.$eval(".pp-nav", (e) => e.getBoundingClientRect().height > 0), true, "barra superior visible en móvil");
 igual(await pagina.evaluate(() => !!document.querySelector('.pp-nav-acciones a[href="#/acceso/login"]')), true, "«Entrar» sigue accesible en móvil");
 await captura("01c-dock-movil");
-await pagina.click('.jn-dock-item[href="#/proyecto"]');
+await pagina.click('.jn-dock-item[href="#/usos"]');
 await espera(700);
-igual(await pagina.evaluate(() => location.hash), "#/proyecto", "el dock móvil navega a otra página");
+igual(await pagina.evaluate(() => location.hash), "#/usos", "el dock móvil navega a otra página");
 await pagina.evaluate(() => { location.hash = "#/"; });
 await espera(600);
 await pagina.setViewport({ width: 1280, height: 900 });
@@ -461,7 +505,8 @@ await clic("Crear cuenta →");
 await enPanel().then(() => ok("registro completado y entrada automática al panel")).catch(async () => {
   MAL("el registro no llevó al panel"); console.log("  ERRORES:", JSON.stringify(errores, null, 1)); console.log("  BODY:", JSON.stringify((await cuerpo()).slice(0, 400)));
 });
-igual(await pagina.evaluate(() => location.hash), "#/panel", "el registro entra al panel por su ruta (#/panel)");
+/* el panel navega por pestañas: la portada del panel es #/panel/inicio */
+igual(await pagina.evaluate(() => /^#\/panel(\/|$)/.test(location.hash)), true, `el registro entra al panel por su ruta (${await pagina.evaluate(() => location.hash)})`);
 igual((await cuerpo()).includes("cuenta creada"), true, "aviso de cuenta creada");
 
 console.log("\n== 3 · PANEL: red APAGADA y todos los nodos a la vista ==");
@@ -633,18 +678,25 @@ igual(await pagina.evaluate(() => window.__mock.borrados), antes, "el primer cli
 await clic("Cancelar");
 await clic("Apariencia");
 await espera(800);
-igual(await incluye("Preestablecidos"), true, "apariencia con preestablecidos de tema");
-const presetMatrix = await pagina.$$eval("button", (bs) => {
-  const b = bs.find((x) => x.textContent.trim() === "Matrix");
-  if (b) b.click();   // clic por DOM: dispara el onClick de React aunque el hijo lo cubra
+igual(await incluye("diseños predeterminados"), true, "apariencia con la galería de diseños predeterminados");
+const acentoAntes = await pagina.evaluate(() => document.documentElement.style.getPropertyValue("--acento-1"));
+const eligioArctic = await pagina.evaluate(() => {
+  // clic por DOM: dispara el onClick de React aunque lo cubra un hijo
+  const b = [...document.querySelectorAll(".jn-tema-card")].find((x) => x.textContent.includes("Arctic"));
+  if (b) b.click();
   return !!b;
 });
-igual(presetMatrix, true, "botón del preset Matrix encontrado y pulsado");
+igual(eligioArctic, true, "la galería trae el diseño Arctic y se puede elegir");
 await espera(500);
-const acentoAplicado = await pagina.evaluate(() => document.documentElement.style.getPropertyValue("--acento-1"));
-const temaGuardado = await pagina.evaluate(() => localStorage.getItem("jn-tema") || "");
-console.log(`  [diag] --acento-1 = ${JSON.stringify(acentoAplicado)} · tema guardado = ${temaGuardado.slice(0, 60)}`);
-igual(acentoAplicado.includes("22c55e"), true, "preset Matrix aplicado en vivo");
+const apariencia = await pagina.evaluate(() => ({
+  acento: document.documentElement.style.getPropertyValue("--acento-1"),
+  tema: localStorage.getItem("jumpernat-tema-v3") || "",
+  activo: (document.querySelector(".jn-tema-card.activo")?.textContent || "").includes("Arctic"),
+}));
+console.log(`  [diag] --acento-1 = ${JSON.stringify(apariencia.acento)} · tema = ${apariencia.tema.slice(0, 70)}`);
+igual(apariencia.acento !== acentoAntes && !!apariencia.acento, true, `el diseño se aplica en vivo (${acentoAntes || "sin definir"} → ${apariencia.acento})`);
+igual(/arctic/i.test(apariencia.tema), true, "la elección del diseño queda guardada en el navegador");
+igual(apariencia.activo, true, "la tarjeta del diseño elegido queda marcada como activa");
 await captura("07-disenador");
 
 console.log("\n== 9 · RESPONSIVE + MENÚ LATERAL EN MÓVIL ==");
