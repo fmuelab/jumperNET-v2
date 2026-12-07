@@ -10,9 +10,9 @@ import { PIEZAS, DUDAS } from "../lib/contenido.js";
 import { EQUIPO, NOMBRES } from "../lib/equipo.js";
 import { nodos as nodosApi } from "../lib/api.js";
 
-/* Portada simple: seis bloques en vez de trece.
-   La idea, el circuito, la diferencia, el recorrido, la red y las salidas.
-   Todo el contenido sigue aquí; lo que sobra son ventanas repetidas. */
+/* Portada: una primera pantalla con la marca a todo lo ancho y el vídeo, y
+   después siete bloques que van apareciendo al bajar. La idea, la diferencia,
+   el recorrido, la red, los límites, las dudas y las salidas. */
 
 const IDEAS = [
   {
@@ -74,6 +74,27 @@ export default function Inicio() {
     return () => { montado = false; clearInterval(t); };
   }, [recarga]);
 
+  /* Los bloques entran al bajar: uno a uno, la primera vez que asoman.
+     Sin IntersectionObserver o con el movimiento desactivado se ven ya. */
+  useEffect(() => {
+    const bloques = Array.from(document.querySelectorAll(".pgs-bloque"));
+    const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      || document.documentElement.dataset.anim === "off";
+    if (!("IntersectionObserver" in window) || quieto) {
+      bloques.forEach((b) => b.classList.add("pgs-visible"));
+      return;
+    }
+    const obs = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("pgs-visible");
+        obs.unobserve(e.target);
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -8% 0px" });
+    bloques.forEach((b) => obs.observe(b));
+    return () => obs.disconnect();
+  }, []);
+
   const total = vivos?.total;
   const infra = vivos?.infra;
   const equipos = vivos?.equipos;
@@ -81,34 +102,10 @@ export default function Inicio() {
   return (
     <div className="pgs">
       <section className="pgs-hero" id="inicio" data-tour="hero">
-        <div className="pgs-hero-txt">
+        <div className="pgs-cinta">
           <span className="pgs-eyebrow mono">
             <i aria-hidden /> v{VERSION} · {total != null ? `${total} nodos vivos` : "red en vivo"} · 3 saltos
           </span>
-
-          <h1 className="pgs-titulo">Jumper<span>NET</span></h1>
-          <p className="pgs-lema">Tu conexión <em className="texto-gradiente">no va sola</em>.</p>
-
-          <p className="pgs-lead">
-            Un proxy <b>SOCKS5 con cuentas</b> que elige tres nodos vivos al azar, cifra
-            cada salto y sale a internet por la red de salida. Sin histórico, sin
-            configuración de red y sin encenderse hasta que tú lo pides.
-          </p>
-
-          <div className="pgs-acciones">
-            <a className="btn primario grande" href="#/acceso/registro">
-              Crear cuenta gratis <span aria-hidden>→</span>
-            </a>
-            <a className="btn grande" href="#/funciona">Cómo funciona</a>
-          </div>
-
-          <dl className="pgs-cifras">
-            <div><dt className="mono">saltos</dt><dd>3</dd></div>
-            <div><dt className="mono">cifrado</dt><dd>ChaCha20</dd></div>
-            <div><dt className="mono">salida</dt><dd>80 / 443</dd></div>
-            <div><dt className="mono">histórico</dt><dd>0</dd></div>
-          </dl>
-
           <p className="pgs-api mono">
             {sinApi
               ? "la API no responde ahora; las cifras vuelven solas"
@@ -116,12 +113,26 @@ export default function Inicio() {
           </p>
         </div>
 
-        <div className="pgs-hero-visual">
-          <div className="hn-video-hero" data-tour="video">
-            <VideoPortada />
-          </div>
-          <div className="pgs-simulador" data-tour="simulador">
-            <CircuitoHero />
+        <h1 className="pgs-marca">Jumper<span>NET</span></h1>
+
+        <p className="pgs-lema">Tu conexión <em className="texto-gradiente">no va sola</em>.</p>
+
+        <div className="pgs-video-hero hn-video-hero" data-tour="video">
+          <VideoPortada />
+        </div>
+
+        <div className="pgs-pie-hero">
+          <p className="pgs-lead">
+            Un proxy <b>SOCKS5 con cuentas</b> que elige tres nodos vivos al azar, cifra
+            cada salto y sale a internet por la red de salida. Sin histórico y sin
+            encenderse hasta que tú lo pides.
+          </p>
+
+          <div className="pgs-acciones">
+            <a className="btn primario grande" href="#/acceso/registro">
+              Crear cuenta gratis <span aria-hidden>→</span>
+            </a>
+            <a className="btn grande" href="#/funciona">Cómo funciona</a>
           </div>
         </div>
       </section>
@@ -257,6 +268,10 @@ export default function Inicio() {
             <b>80 / 443</b>
             <span className="pgs-pie">nada más</span>
           </div>
+        </div>
+
+        <div className="pgs-simulador" data-tour="simulador">
+          <CircuitoHero />
         </div>
 
         <div className="pgs-red-pie">
