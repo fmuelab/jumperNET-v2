@@ -128,16 +128,16 @@ export default function Inicio() {
 
       <section className="pgs-bloque" id="que-es">
         <header className="pgs-cab">
-          <span className="pgs-num mono">01</span>
-          <div>
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">01</span>
             <span className="migas">qué es jumpernet</span>
-            <h2 className="pgs-h2">Tres ideas y cuatro piezas, <span className="texto-gradiente">en una sola vista</span></h2>
-            <p className="pgs-sub">
-              No es una VPN comercial ni anonimato de grado onion: es un circuito de tres
-              saltos que puedes encender, apagar y mirar por dentro. Toca cada idea para
-              ver el detalle.
-            </p>
           </div>
+          <h2 className="pgs-h2">Tres ideas y cuatro piezas, <span className="texto-gradiente">en una sola vista</span></h2>
+          <p className="pgs-sub">
+            No es una VPN comercial ni anonimato de grado onion: es un circuito de tres
+            saltos que puedes encender, apagar y mirar por dentro. Toca cada idea para
+            ver el detalle.
+          </p>
         </header>
 
         <div className="pgs-ideas">
@@ -179,30 +179,30 @@ export default function Inicio() {
 
       <section className="pgs-bloque" id="diferencia" data-tour="diferencia">
         <header className="pgs-cab">
-          <span className="pgs-num mono">02</span>
-          <div>
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">02</span>
             <span className="migas">la diferencia</span>
-            <h2 className="pgs-h2">Lo que la web ve <span className="texto-gradiente">cuando navegas</span></h2>
-            <p className="pgs-sub">
-              El mismo escenario por dos caminos: directo o por JumperNET. Cambia el modo
-              y mira lo que ve el destino en cada caso.
-            </p>
           </div>
+          <h2 className="pgs-h2">Lo que la web ve <span className="texto-gradiente">cuando navegas</span></h2>
+          <p className="pgs-sub">
+            El mismo escenario por dos caminos: directo o por JumperNET. Cambia el modo
+            y mira lo que ve el destino en cada caso.
+          </p>
         </header>
         <Comparador />
       </section>
 
       <section className="pgs-bloque" id="recorrido">
         <header className="pgs-cab">
-          <span className="pgs-num mono">03</span>
-          <div>
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">03</span>
             <span className="migas">el recorrido</span>
-            <h2 className="pgs-h2">Del registro a la salida, <span className="texto-gradiente">en cuatro pasos</span></h2>
-            <p className="pgs-sub">
-              El vídeo completo y los cuatro pasos, juntos. Puedes verlo o leerlo, y el
-              progreso de lo que ya has explorado se guarda solo en este navegador.
-            </p>
           </div>
+          <h2 className="pgs-h2">Del registro a la salida, <span className="texto-gradiente">en cuatro pasos</span></h2>
+          <p className="pgs-sub">
+            El vídeo completo y los cuatro pasos, juntos. Puedes verlo o leerlo, y el
+            progreso de lo que ya has explorado se guarda solo en este navegador.
+          </p>
         </header>
 
         <div className="pgs-recorrido">
@@ -227,11 +227,11 @@ export default function Inicio() {
 
       <section className="pgs-bloque" id="red">
         <header className="pgs-cab">
-          <span className="pgs-num mono">04</span>
-          <div>
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">04</span>
             <span className="migas">la red, ahora</span>
-            <h2 className="pgs-h2">Cifras medidas, <span className="texto-gradiente">no estimaciones</span></h2>
           </div>
+          <h2 className="pgs-h2">Cifras medidas, <span className="texto-gradiente">no estimaciones</span></h2>
         </header>
 
         <div className="pgs-metricas">
@@ -279,16 +279,16 @@ export default function Inicio() {
 
       <section className="pgs-bloque" id="explorar">
         <header className="pgs-cab">
-          <span className="pgs-num mono">05</span>
-          <div>
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">05</span>
             <span className="migas">sigue explorando</span>
-            <h2 className="pgs-h2">Todo el sitio, <span className="texto-gradiente">en cuatro puertas</span></h2>
-            <p className="pgs-sub">
-              Cada sección tiene sus pestañas: el proyecto y el equipo, los pasos, los
-              usos y el laboratorio, las tarifas y los recursos. El dock de abajo solo
-              enseña esas cinco secciones.
-            </p>
           </div>
+          <h2 className="pgs-h2">Todo el sitio, <span className="texto-gradiente">en cuatro puertas</span></h2>
+          <p className="pgs-sub">
+            Cada sección tiene sus pestañas: el proyecto y el equipo, los pasos, los
+            usos y el laboratorio, las tarifas y los recursos. El dock de abajo solo
+            enseña esas cinco secciones.
+          </p>
         </header>
 
         <div className="pgs-dir">
@@ -306,15 +306,15 @@ export default function Inicio() {
 
         <div className="pgs-equipo">
           <div className="pgs-equipo-txt">
-            <Logo tam={38} />
-            <div>
+            <div className="pgs-equipo-cab">
+              <Logo tam={30} />
               <span className="migas">la marca y el equipo</span>
-              <h3>Cinco personas, una red</h3>
-              <p>
-                JumperNET lo firma <b>{NOMBRES}</b>. La marca es el propio circuito: tres
-                relés y un salto hacia la salida.
-              </p>
             </div>
+            <h3>Cinco personas, una red</h3>
+            <p>
+              JumperNET lo firma <b>{NOMBRES}</b>. La marca es el propio circuito: tres
+              relés y un salto hacia la salida.
+            </p>
             <a className="btn" href="#/equipo">Conocer al equipo <span aria-hidden>→</span></a>
           </div>
 

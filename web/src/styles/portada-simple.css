@@ -17,11 +17,20 @@
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
   gap: clamp(28px, 4.5vw, 64px);
-  align-items: start;
+  align-items: stretch;
 }
 
-/* el titular arranca a la altura del vídeo, sin un hueco enorme encima */
-.pgs-hero-txt { padding-top: 4px; }
+/* el titular arranca a la altura del vídeo, sin un hueco enorme encima.
+   La columna es flexible para que las cifras cierren a la altura del vídeo
+   y no quede un hueco de 300 px debajo del texto. */
+.pgs-hero-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.pgs-hero-txt > * { max-width: 100%; }
 
 .pgs-eyebrow {
   display: inline-flex;
@@ -77,15 +86,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 22px;
+  margin: 22px 0 26px;
 }
 
 .pgs-cifras {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  max-width: 520px;
-  margin: 26px 0 0;
+  width: min(520px, 100%);
+  margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--borde);
 }
@@ -135,22 +144,27 @@
   scroll-margin-top: 104px;
 }
 
+/* número y etiqueta en la misma línea, alineados con el contenido del bloque
+   (antes el número ocupaba una columna y el titular quedaba sangrado 66 px) */
 .pgs-cab {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 14px;
   margin-bottom: clamp(20px, 3vw, 32px);
 }
 
+.pgs-cab-fila {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .pgs-num {
-  padding-top: 6px;
   font-size: 11px;
   letter-spacing: .1em;
   color: var(--acento-1);
 }
 
 .pgs-h2 {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-size: clamp(26px, 3.4vw, 40px);
   line-height: 1.08;
   letter-spacing: -.035em;
@@ -469,26 +483,26 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
   gap: clamp(20px, 3vw, 40px);
-  align-items: center;
+  align-items: start;
   margin-top: clamp(28px, 4vw, 44px);
   padding-top: clamp(24px, 3vw, 34px);
   border-top: 1px solid var(--borde);
 }
 
-.pgs-equipo-txt {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 16px;
+/* el logo va en la línea de la etiqueta: el texto arranca en el mismo eje
+   que el resto de la portada, sin sangrado propio */
+.pgs-equipo-txt { min-width: 0; }
+
+.pgs-equipo-cab {
+  display: flex;
   align-items: center;
+  gap: 10px;
 }
 
-.pgs-equipo-txt .btn {
-  grid-column: 2;
-  justify-self: start;
-}
+.pgs-equipo-cab .logo-jn { flex: none; }
 
 .pgs-equipo-txt h3 {
-  margin: 4px 0 0;
+  margin: 10px 0 0;
   font-size: 19px;
   font-weight: 600;
 }
@@ -503,22 +517,25 @@
 
 .pgs-equipo-txt p b { color: var(--texto); }
 
+.pgs-equipo-txt .btn { margin-top: 14px; }
+
+/* lista de personas: cinco filas iguales, con la misma regla fina que el
+   resto de la portada (en tarjetas quedaban cuatro arriba y una suelta) */
 .pgs-equipo-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--borde);
 }
 
 .pgs-equipo-lista li {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 9px 10px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--borde);
   font-size: 12.3px;
 }
 
@@ -594,12 +611,13 @@
 }
 
 @media (max-width: 620px) {
-  .pgs-cab { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .pgs-num { padding-top: 0; }
   .pgs-idea { grid-template-columns: 32px minmax(0, 1fr); }
   .pgs-idea .pgs-mas { grid-column: 2; justify-self: start; }
-  .pgs-equipo-txt { grid-template-columns: minmax(0, 1fr); }
-  .pgs-equipo-txt .logo-jn { display: none; }
-  .pgs-equipo-txt .btn { grid-column: 1; }
   .pgs-cta-acciones .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ── comparador: cinco paradas siempre en una fila ────────── */
+
+/* con `auto-fit` y 58 px mínimos la quinta parada se caía sola a una
+   segunda fila en móvil y dejaba el circuito descuadrado */
+.pgs .cmp-paradas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
