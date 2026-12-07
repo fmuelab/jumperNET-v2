@@ -329,16 +329,20 @@ for (const frac of [0.4, 0.75, 1]) {
   }, frac);
   await espera(450);
 }
-/* La portada ya no usa el componente Revela: se comprueban sus cinco bloques
+/* La portada ya no usa el componente Revela: se comprueban sus siete bloques
    reales y que el último (la llamada final) aparece al bajar del todo. */
 const bloques = await pagina.$$eval(".pgs-bloque", (b) => b.length);
-igual(bloques, 5, `la portada reúne cinco bloques además del hero (${bloques})`);
+igual(bloques, 7, `la portada reúne siete bloques además del hero (${bloques})`);
 igual(await pagina.evaluate(() => {
   const c = document.querySelector(".pgs-cta");
   if (!c) return false;
   const r = c.getBoundingClientRect();
   return r.top < window.innerHeight && r.bottom > 0;
 }), true, "al bajar del todo se ve la llamada final «Enciende tu propia red»");
+igual(await pagina.$$eval(".pgs-si-no-col", (c) => c.length), 3, "la portada separa lo que sí hace, lo que no y lo que guarda");
+igual(await pagina.$$eval(".pgs-faq details", (d) => d.length), 6, "seis preguntas frecuentes en la portada");
+await pagina.click(".pgs-faq details summary");
+igual(await pagina.$eval(".pgs-faq details", (d) => d.open), true, "la pregunta se despliega al pulsarla");
 await pagina.evaluate(() => window.scrollTo(0, 0));
 /* el dock se oculta mientras el vídeo está a la vista: esperar a que
    termine su transición de vuelta, no a un tiempo fijo */

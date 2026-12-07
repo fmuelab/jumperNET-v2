@@ -6,7 +6,7 @@ import VideoViaje from "../components/VideoViaje.jsx";
 import Progreso from "../components/Progreso.jsx";
 import Logo from "../components/Logo.jsx";
 import { VERSION, EDICION, PUBLICADA, NOVEDADES } from "../lib/version.js";
-import { PIEZAS } from "../lib/contenido.js";
+import { PIEZAS, DUDAS } from "../lib/contenido.js";
 import { EQUIPO, NOMBRES } from "../lib/equipo.js";
 import { nodos as nodosApi } from "../lib/api.js";
 
@@ -277,10 +277,83 @@ export default function Inicio() {
         </details>
       </section>
 
-      <section className="pgs-bloque" id="explorar">
+      <section className="pgs-bloque" id="limites">
         <header className="pgs-cab">
           <div className="pgs-cab-fila">
             <span className="pgs-num mono">05</span>
+            <span className="migas">lo que sí y lo que no</span>
+          </div>
+          <h2 className="pgs-h2">Un proxy de verdad, <span className="texto-gradiente">sin promesas de más</span></h2>
+          <p className="pgs-sub">
+            Tres listas cortas: qué hace, qué no hace y qué guarda de ti. Es el mismo resumen
+            honesto que está en la página del proyecto, sin letra pequeña.
+          </p>
+        </header>
+
+        <div className="pgs-si-no">
+          <div className="pgs-si-no-col">
+            <span className="migas">sí hace</span>
+            <ul>
+              <li>Cambia tu IP de salida: el destino ve la del exit, no la tuya.</li>
+              <li>Cifra cada salto con ChaCha20-Poly1305 y reenvía a ciegas.</li>
+              <li>Sale solo por los puertos 80 y 443.</li>
+              <li>Gira el circuito en caliente, sin cortar la sesión.</li>
+            </ul>
+          </div>
+          <div className="pgs-si-no-col">
+            <span className="migas">no hace</span>
+            <ul>
+              <li>No es una VPN comercial ni tiene servidores en 50 países.</li>
+              <li>No es anonimato de grado onion: los nodos son pocos y del proyecto.</li>
+              <li>No guarda histórico de webs ni de destinos.</li>
+              <li>No se enciende sola: el interruptor es tuyo.</li>
+            </ul>
+          </div>
+          <div className="pgs-si-no-col">
+            <span className="migas">sí guarda</span>
+            <ul>
+              <li>Tu email y el nombre visible, si lo pones.</li>
+              <li>El estado del circuito y cuándo cambió.</li>
+              <li>Nada más: puedes borrar la cuenta de golpe.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="pgs-bloque" id="preguntas">
+        <header className="pgs-cab">
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">06</span>
+            <span className="migas">preguntas frecuentes</span>
+          </div>
+          <h2 className="pgs-h2">Lo que suele <span className="texto-gradiente">preguntarse</span></h2>
+          <p className="pgs-sub">
+            Seis respuestas cortas, sin chatbot. Toca una pregunta para leerla entera.
+          </p>
+        </header>
+
+        <div className="pgs-faq">
+          {DUDAS.map(([p, r], i) => (
+            <details key={p}>
+              <summary>
+                <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+                <b>{p}</b>
+                <span className="pgs-faq-sig" aria-hidden />
+              </summary>
+              <p>{r}</p>
+            </details>
+          ))}
+        </div>
+
+        <div className="pgs-enlaces">
+          <a className="btn" href="#/dudas">Todas las dudas, con buscador <span aria-hidden>→</span></a>
+        </div>
+      </section>
+
+      <section className="pgs-bloque" id="explorar">
+        <header className="pgs-cab">
+          <div className="pgs-cab-fila">
+            <span className="pgs-num mono">07</span>
             <span className="migas">sigue explorando</span>
           </div>
           <h2 className="pgs-h2">Todo el sitio, <span className="texto-gradiente">en cuatro puertas</span></h2>
