@@ -84,13 +84,16 @@ export default function Inicio() {
       bloques.forEach((b) => b.classList.add("pgs-visible"));
       return;
     }
+    /* threshold 0: basta con que el bloque asome por abajo. Con un umbral más
+       alto, una bajada rápida puede pasar de largo un bloque entero y dejarlo
+       invisible para siempre. */
     const obs = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => {
         if (!e.isIntersecting) return;
         e.target.classList.add("pgs-visible");
         obs.unobserve(e.target);
       });
-    }, { threshold: 0.06, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -6% 0px" });
     bloques.forEach((b) => obs.observe(b));
     return () => obs.disconnect();
   }, []);
