@@ -247,7 +247,7 @@ igual((await texto(".pp-marca")).includes("JumperNET"), true, "la marca JumperNE
 igual((await texto(".pgs-lema")).toLowerCase().includes("no va sola"), true, "el hero promete el cambio de IP («no va sola»)");
 igual((await pagina.$$("canvas")).length >= 1, true, "fondo de glifos (canvas) presente");
 igual((await pagina.$$(".pgs-idea")).length, 3, "tres ideas que explican el proyecto");
-igual(await pagina.$$eval(".hn-paradas .hn-nodo", (b) => b.length), 5, "la portada enseña las cinco paradas");
+igual(await pagina.$$eval(".hn-paradas .hn-nodo", (b) => b.length), 5, "el hero enseña las cinco paradas");
 igual(await pagina.$eval(".hn-panel", (e) => e.classList.contains("on")), true, "el circuito de portada arranca encendido");
 await pagina.click(".hero-switch");
 igual(await pagina.$eval(".hero-switch", (b) => b.getAttribute("aria-checked")), "false", "el interruptor apaga la red");
@@ -293,11 +293,11 @@ igual((await pagina.$(".pp-video")) !== null, true, "vídeo de portada en el ini
 const estiloPaquete = await pagina.$eval(".hn-paquete", (e) => {
   const s = getComputedStyle(e); return { nom: s.animationName, iter: s.animationIterationCount, dur: s.animationDuration };
 });
-igual(estiloPaquete.nom, "hn-viaje", "el paquete recorre el circuito de la portada");
+igual(estiloPaquete.nom, "hn-viaje", "el paquete del hero recorre el circuito");
 igual(estiloPaquete.iter, "infinite", "la animación del paquete se repite");
 igual(parseFloat(estiloPaquete.dur) > 0, true, "duración del paquete válida (" + estiloPaquete.dur + ")");
 igual(await pagina.$eval(".pp-nav", (e) => getComputedStyle(e).position), "fixed", "barra superior fija del sitio");
-igual((await pagina.$(".hn-panel")) !== null, true, "panel interactivo del circuito en la portada");
+igual((await pagina.$(".hn-panel")) !== null, true, "panel interactivo del circuito en el hero");
 igual((await pagina.$(".pp-dock")) !== null, true, "dock de navegación inferior presente");
 igual((await pagina.$(".fondo-red")) !== null, true, "fondo de red interactivo presente");
 await captura("01-inicio");
